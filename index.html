@@ -1,0 +1,4030 @@
+<!doctype html>
+<html lang="en">
+  <!--
+    PHOTON LAB • Edit this one file, save it and refresh the browser.
+    Use Ctrl+F to find each section.
+    PART 1    Colours and layout
+    PART 2    Page heading, controls and the help text
+    PART 3    Calculations
+    PART 4    Worm and neuron drawing
+    PART 5    Controls and demo speed
+    PART 6    Local saves, CSV and optional Firebase
+
+    For a first edit, search for class="fest" and change the event badge.
+    To slow the neuron demo down, change NEURON_STEP_MS from 5600 to 8000.
+    Keep the filename index.html when uploading it to GitHub.
+  -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0b0c12" />
+    <title>C. elegans neural stimulation · Photon Lab</title>
+    <!-- PART 1 • CSS colours and layout -->
+    <style>
+      /* Start here to change the page background, controls and text colours.
+         --a and --b are the two outputs. Canvas colours are in neurons.js. */
+
+      :root {
+        color-scheme: dark;
+        --page: #0b0c12;
+        --panel: #13141e;
+        --edge: #2c2e40;
+        --light: #f5f5fc;
+        --muted: #aeb0c5;
+        --lav: #c2aaff;
+        --purple: #ad88ff;
+        --a: #54e7ff;
+        --b: #ffb36b;
+        --beam: 1;
+        font-family: 'Segoe UI', Inter, Arial, sans-serif;
+        background: var(--page);
+        color: var(--light);
+        font-synthesis: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(ellipse at 54% 34%, #1a152832, transparent 66%);
+        font-size: 1rem;
+        line-height: 1.45;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: transparent;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-size: 0.9375rem;
+        font-weight: 550;
+        line-height: 1.3;
+        border-radius: 10px;
+        min-height: 42px;
+        padding: 9px 15px;
+        cursor: pointer;
+        transition:
+          background 0.18s,
+          border-color 0.18s,
+          color 0.18s;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #ffffff0f;
+        color: white;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--a);
+        outline-offset: 4px;
+      }
+      button svg,
+      .logo svg,
+      .note svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .wrap {
+        width: min(1290px, 92%);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid #242530;
+        background: #0c0d14;
+      }
+      .row,
+      nav,
+      .logo,
+      .brand,
+      .line,
+      .eyeline,
+      .controls,
+      .choice,
+      .modes,
+      .tools,
+      .key,
+      .note,
+      .smallbar,
+      .splitline {
+        display: flex;
+        align-items: center;
+      }
+      .row,
+      .line,
+      .eyeline,
+      .smallbar,
+      .splitline {
+        justify-content: space-between;
+      }
+      .row {
+        min-height: 72px;
+        gap: 10px;
+      }
+      .logo {
+        font-weight: 650;
+        font-size: 1.34rem;
+        letter-spacing: -0.8px;
+        gap: 10px;
+      }
+      .logo svg {
+        height: 36px;
+        width: 38px;
+        stroke: var(--lav);
+        stroke-width: 2.7;
+      }
+      .fest {
+        font-size: 0.75rem;
+        letter-spacing: 1.9px;
+        font-weight: 600;
+        color: var(--muted);
+        border-left: 1px solid #3d3b49;
+        margin-left: 19px;
+        padding: 2px 0 2px 19px;
+      }
+      nav {
+        gap: 9px;
+      }
+      nav button {
+        color: #d3d4e1;
+      }
+      .square {
+        padding: 0;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+      }
+      .border {
+        border-color: #373846;
+        background: #191a25;
+      }
+      .border:hover {
+        border-color: #616379;
+        background: #222432;
+      }
+      main {
+        padding-top: clamp(19px, 3.5vh, 40px);
+        padding-bottom: 26px;
+      }
+      .line {
+        gap: 15px;
+        margin-bottom: clamp(18px, 2.8vh, 29px);
+      }
+      h1 {
+        font-size: clamp(1.95rem, 3.22vw, 2.95rem);
+        line-height: 1.13;
+        letter-spacing: -0.044em;
+        font-weight: 600;
+      }
+      .line p {
+        color: var(--muted);
+        font-size: 1.065rem;
+        margin-top: 7px;
+      }
+      .tools {
+        gap: 10px;
+      }
+      .primary {
+        background: #bda2ff;
+        color: #1b1130;
+        font-weight: 650;
+        padding-inline: 20px;
+        border-color: #cfbdff;
+      }
+      .primary:hover {
+        background: #d0bbff;
+        color: #180d28;
+      }
+      .panel {
+        border: 1px solid #323346;
+        border-radius: 21px;
+        overflow: hidden;
+        background: var(--panel);
+        box-shadow: 0 18px 55px #0003;
+      }
+      .stage {
+        position: relative;
+        isolation: isolate;
+        background-color: #10111e;
+        background-image:
+          linear-gradient(#a2a9ff08 1px, transparent 1px),
+          linear-gradient(90deg, #a2a9ff08 1px, transparent 1px),
+          radial-gradient(ellipse 56% 90% at 49% 49%, #3125507a, transparent 88%),
+          linear-gradient(156deg, #11131f, #0e0e19);
+        background-size:
+          32px 32px,
+          32px 32px,
+          auto,
+          auto;
+      }
+      .eyeline {
+        padding: 18px 22px 0;
+        gap: 12px;
+      }
+      .modes {
+        background: #0d0d17;
+        border-radius: 11px;
+        padding: 4px;
+        border: 1px solid var(--edge);
+        gap: 3px;
+      }
+      .modes button {
+        min-height: 34px;
+        padding: 7px 13px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        border-radius: 7px;
+      }
+      .modes button[aria-pressed='true'] {
+        color: white;
+        background: #29293b;
+        box-shadow: 0 1px 3px #0004;
+      }
+      .modes svg {
+        width: 17px;
+        height: 17px;
+      }
+      #motion {
+        color: #cbcadf;
+        font-size: 0.875rem;
+        padding: 6px 9px;
+        min-height: 36px;
+      }
+      #motion svg {
+        width: 16px;
+        height: 16px;
+      }
+      .scene {
+        position: relative;
+        width: 100%;
+        margin: auto;
+        max-width: min(1220px, 145vh);
+        aspect-ratio: 1160/350;
+        display: grid;
+        align-items: center;
+      }
+      #chip {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+      .ledtxt {
+        font-size: 17px;
+        fill: #c6c8e2;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        text-anchor: middle;
+      }
+      .hair {
+        stroke: #9697bb;
+        stroke-width: 1;
+        fill: none;
+      }
+      .inpower,
+      .outpower {
+        position: absolute;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.18;
+        gap: 5px;
+        font-weight: 500;
+        font-size: clamp(0.9rem, 1.3vw, 1.07rem);
+      }
+      .inpower {
+        left: 4.8%;
+        top: 32%;
+        align-items: center;
+        color: #e9dfff;
+      }
+      .outpower {
+        left: 84.8%;
+        width: 12%;
+      }
+      .outpower strong {
+        font-size: clamp(1.7rem, 3.15vw, 2.9rem);
+        letter-spacing: -1.4px;
+        font-weight: 550;
+        font-variant-numeric: tabular-nums;
+      }
+      .opA {
+        top: 28.57%;
+        color: var(--a);
+      }
+      .opB {
+        top: 68%;
+        color: var(--b);
+      }
+      .meter {
+        background: #35364e;
+        height: 5px;
+        width: 95%;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: currentColor;
+        width: 50%;
+        box-shadow: 0 0 8px currentColor;
+      }
+      .sweep {
+        stroke-dasharray: 1.1 9;
+        stroke-linecap: round;
+        animation: run 2.7s linear infinite;
+      }
+      .sweep.short {
+        animation-duration: 1.45s;
+      }
+      @keyframes run {
+        to {
+          stroke-dashoffset: -101;
+        }
+      }
+      .paused .sweep,
+      .off .sweep {
+        animation-play-state: paused;
+      }
+      .off .lit,
+      .off .powered {
+        opacity: 0 !important;
+      }
+      .off .outpower,
+      .off .inpower {
+        color: #9fa2bd;
+      }
+      .controls {
+        border-top: 1px solid #323347;
+        background: #171823;
+        display: grid;
+        grid-template-columns: 0.66fr 2.25fr 1.55fr;
+        align-items: stretch;
+        padding: 24px 0 26px;
+      }
+      .control {
+        padding: 0 clamp(20px, 2.6vw, 42px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        min-width: 0;
+      }
+      .control + .control {
+        border-left: 1px solid #333546;
+      }
+      .control h2,
+      .control label {
+        font-size: 1rem;
+        color: #ededf6;
+        font-weight: 550;
+      }
+      #laser {
+        border: 1px solid #45405c;
+        background: #252033;
+        min-width: 98px;
+        width: fit-content;
+        color: var(--lav);
+        gap: 11px;
+        padding-inline: 12px;
+      }
+      #laser[aria-checked='false'] {
+        background: #20202c;
+        color: #bbbcd0;
+        border-color: #3b3b49;
+      }
+      .track {
+        width: 36px;
+        height: 20px;
+        border-radius: 15px;
+        background: #5b5c70;
+        padding: 3px;
+        flex: none;
+      }
+      .track i {
+        display: block;
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.15s;
+      }
+      #laser[aria-checked='true'] .track {
+        background: var(--purple);
+      }
+      #laser[aria-checked='true'] .track i {
+        transform: translateX(16px);
+      }
+      #degree {
+        font-variant-numeric: tabular-nums;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--lav);
+      }
+      .range {
+        width: 100%;
+        height: 24px;
+        cursor: pointer;
+        margin: 0;
+        padding: 0;
+        appearance: none;
+        background: transparent;
+        display: block;
+        --percent: 50%;
+      }
+      .range::-webkit-slider-runnable-track {
+        height: 6px;
+        background: linear-gradient(90deg, var(--purple) var(--percent), #3d3c53 var(--percent));
+        border-radius: 6px;
+      }
+      .range::-moz-range-track {
+        height: 6px;
+        background: linear-gradient(90deg, var(--purple) var(--percent), #3d3c53 var(--percent));
+        border-radius: 6px;
+      }
+      .range::-webkit-slider-thumb {
+        appearance: none;
+        width: 19px;
+        height: 19px;
+        border: 3px solid #eee7ff;
+        border-radius: 50%;
+        background: #aa80ff;
+        margin-top: -6.5px;
+        box-shadow: 0 0 0 5px #ab7bff25;
+      }
+      .range::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border: 3px solid #eee7ff;
+        border-radius: 50%;
+        background: #aa80ff;
+      }
+      .smallbar {
+        color: var(--muted);
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        margin-top: 2px;
+      }
+      .choice {
+        gap: 8px;
+      }
+      .choice button {
+        flex: 1;
+        min-height: 44px;
+        color: #d0d1de;
+        border: 1px solid #3c3e51;
+        background: #20212e;
+        padding: 9px 11px;
+      }
+      .choice button:hover {
+        background: #303145;
+      }
+      .choice button[aria-pressed='true'] {
+        color: #eee8ff;
+        background: #352b50;
+        border-color: #a782ff;
+      }
+      .choice button:first-child[aria-pressed='true'] {
+        background: #153239;
+        color: var(--a);
+        border-color: #38899c;
+      }
+      .choice button:last-child[aria-pressed='true'] {
+        background: #392c25;
+        color: var(--b);
+        border-color: #c0814e;
+      }
+      .note {
+        gap: 11px;
+        padding: 18px 2px 0;
+        color: #c4c5d5;
+        min-height: 47px;
+      }
+      .note svg {
+        color: var(--lav);
+        width: 20px;
+        height: 20px;
+      }
+      .note strong {
+        font-weight: 600;
+        color: #f2edff;
+      }
+      .wave {
+        position: absolute;
+        inset: 0 18% 0 4%;
+        justify-content: center;
+        display: flex;
+        gap: 10px;
+        flex-direction: column;
+      }
+      .wave svg {
+        width: 100%;
+        height: 68%;
+        overflow: visible;
+        display: block;
+      }
+      .key {
+        gap: 8px 20px;
+        flex-wrap: wrap;
+        font-size: 0.9rem;
+        color: #ddd;
+      }
+      .key span {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .key i {
+        display: inline-block;
+        width: 21px;
+        height: 3px;
+        background: var(--lav);
+      }
+      .key span:nth-child(2) i {
+        background: repeating-linear-gradient(90deg, #f5f5ff 0 6px, transparent 6px 10px);
+      }
+      .key span:last-child {
+        margin-left: auto;
+        font-weight: 600;
+        color: var(--lav);
+      }
+      dialog {
+        color: var(--light);
+        background: #171823;
+        border: 1px solid #414459;
+        border-radius: 20px;
+        width: min(600px, 94%);
+        max-height: 90dvh;
+        padding: 26px 28px;
+        box-shadow: 0 25px 70px #0009;
+      }
+      dialog::backdrop {
+        background: #060610c9;
+        backdrop-filter: blur(5px);
+      }
+      dialog h2 {
+        font-size: 1.5rem;
+        letter-spacing: -0.5px;
+        font-weight: 600;
+      }
+      dialog h3 {
+        font-size: 1.1rem;
+        color: #f4edff;
+        margin: 19px 0 4px;
+        font-weight: 600;
+      }
+      dialog p,
+      dialog li,
+      dialog details {
+        font-size: 1rem;
+        color: #d2d3df;
+        line-height: 1.5;
+      }
+      dialog p {
+        margin: 9px 0;
+      }
+      dialog ol {
+        padding-left: 22px;
+        margin: 14px 0;
+      }
+      dialog li {
+        padding-left: 5px;
+        margin-bottom: 12px;
+      }
+      dialog li::marker {
+        color: var(--lav);
+        font-weight: 600;
+      }
+      dialog b {
+        color: #f3ecff;
+      }
+      dialog summary {
+        cursor: pointer;
+        color: var(--lav);
+        font-weight: 600;
+        padding: 10px 0;
+      }
+      dialog details {
+        border-top: 1px solid #363949;
+      }
+      dialog details:last-of-type {
+        border-bottom: 1px solid #363949;
+      }
+      dialog .primary {
+        margin-top: 18px;
+      }
+      @media (min-width: 1500px) {
+        .scene {
+          max-width: 1290px;
+        }
+      }
+      @media (max-height: 790px) and (min-width: 901px) {
+        .row {
+          min-height: 60px;
+        }
+        main {
+          padding-top: 19px;
+        }
+        .line {
+          margin-bottom: 15px;
+        }
+        .eyeline {
+          padding-top: 14px;
+        }
+        .controls {
+          padding-block: 18px;
+        }
+        .note {
+          padding-top: 13px;
+        }
+        .scene {
+          max-width: min(1180px, 150vh);
+        }
+        h1 {
+          font-size: 2.15rem;
+        }
+      }
+      @media (max-width: 1020px) {
+        .wrap {
+          width: 94%;
+        }
+        .controls {
+          grid-template-columns: 155px 1.32fr 1fr;
+        }
+        .control {
+          padding: 0 17px;
+        }
+        .choice button {
+          padding: 8px 7px;
+          font-size: 0.875rem;
+        }
+        .choice {
+          gap: 6px;
+        }
+        .inpower {
+          left: 4%;
+        }
+      }
+      @media (max-width: 800px) {
+        .row {
+          min-height: 64px;
+        }
+        .fest {
+          font-size: 0.72rem;
+          margin-left: 12px;
+          padding-left: 12px;
+        }
+        .line {
+          align-items: flex-start;
+        }
+        .line p {
+          font-size: 1rem;
+        }
+        .line .primary {
+          padding: 10px 14px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .controls {
+          grid-template-columns: 130px 1fr;
+          padding: 20px 0;
+          gap: 20px 0;
+        }
+        .control:last-child {
+          grid-column: 1/-1;
+          border: 0;
+          flex-direction: row;
+          align-items: center;
+        }
+        .choice {
+          flex: 1;
+          max-width: 70%;
+        }
+        .scene {
+          margin-block: 18px;
+        }
+        .eyeline {
+          padding: 15px 14px 0;
+        }
+        .ledtxt {
+          font-size: 20px;
+        }
+        .outpower {
+          width: 14%;
+        }
+        .outpower strong {
+          font-size: 1.65rem;
+        }
+      }
+      @media (max-width: 640px) {
+        .wrap {
+          width: 92%;
+        }
+        .logo {
+          font-size: 1.15rem;
+          gap: 6px;
+        }
+        .logo svg {
+          width: 31px;
+        }
+        .fest {
+          display: none;
+        }
+        .row {
+          gap: 3px;
+          min-height: 59px;
+        }
+        nav {
+          gap: 0;
+        }
+        nav button {
+          gap: 6px;
+          padding-inline: 8px;
+          font-size: 0.87rem;
+        }
+        nav .square {
+          border: 0;
+          background: none;
+          width: 36px;
+        }
+        .line {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 10px 2px;
+          margin-bottom: 16px;
+        }
+        .titlebox {
+          display: contents;
+        }
+        h1 {
+          font-size: clamp(1.64rem, 7.7vw, 2.15rem);
+          grid-column: 1/-1;
+        }
+        .line p {
+          margin: 0;
+          font-size: 0.92rem;
+          align-self: center;
+        }
+        .line .primary {
+          font-size: 0.82rem;
+          min-height: 39px;
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .line .square {
+          width: 36px;
+          height: 39px;
+          min-height: 39px;
+        }
+        .line svg {
+          width: 16px;
+        }
+        .line .tools {
+          align-self: center;
+        }
+        .hintWide {
+          display: none;
+        }
+        main {
+          padding-top: 20px;
+        }
+        .modes button {
+          font-size: 0.83rem;
+          gap: 6px;
+          padding: 6px 10px;
+        }
+        .modes {
+          gap: 0;
+        }
+        .eyeline {
+          padding: 12px 12px 0;
+        }
+        .modes svg {
+          width: 15px;
+        }
+        .stage {
+          background-size:
+            22px 22px,
+            22px 22px,
+            auto,
+            auto;
+        }
+        .scene {
+          aspect-ratio: auto;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-evenly;
+          margin: 0;
+          padding: 0 0 17px;
+          gap: 6px 0;
+        }
+        #motion span {
+          display: none;
+        }
+        #motion {
+          min-width: 39px;
+          min-height: 39px;
+          border: 1px solid #39394a;
+        }
+        #chip {
+          width: 100%;
+          height: auto;
+          aspect-ratio: 900/375;
+          overflow: hidden;
+        }
+        .inpower {
+          display: none;
+        }
+        .outpower {
+          position: static;
+          width: 41%;
+          transform: none;
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: baseline;
+          gap: 5px 0;
+          font-size: 0.9rem;
+        }
+        .outpower strong {
+          font-size: 1.35rem;
+          letter-spacing: -0.5px;
+        }
+        .meter {
+          grid-column: 1/-1;
+          width: 100%;
+        }
+        .ledtxt {
+          font-size: 27px;
+        }
+        .wave {
+          position: static;
+          height: clamp(175px, 47vw, 260px);
+          width: 91%;
+          gap: 3px;
+        }
+        .wave svg {
+          height: 62%;
+        }
+        .key {
+          font-size: 0.82rem;
+          gap: 4px 12px;
+        }
+        .key span:last-child {
+          display: none;
+        }
+        .controls {
+          grid-template-columns: 111px 1fr;
+          gap: 17px 0;
+          padding: 16px 0;
+        }
+        .control {
+          padding: 0 14px;
+          gap: 8px;
+        }
+        .control:nth-child(2) {
+          padding-left: 13px;
+        }
+        .control h2,
+        .control label {
+          font-size: 0.925rem;
+        }
+        .control:last-child {
+          display: block;
+        }
+        .control:last-child h2 {
+          display: none;
+        }
+        .choice {
+          max-width: none;
+        }
+        .choice button {
+          min-height: 41px;
+        }
+        .note {
+          align-items: flex-start;
+          font-size: 0.92rem;
+          padding-top: 14px;
+          gap: 8px;
+        }
+        #laser {
+          padding: 7px 8px;
+          min-width: 0;
+          width: 100%;
+          gap: 7px;
+          font-size: 0.88rem;
+        }
+        #degree {
+          font-size: 1rem;
+        }
+        dialog {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 385px) {
+        nav button svg {
+          display: none;
+        }
+        nav .square svg {
+          display: block;
+        }
+        .line p {
+          font-size: 0.85rem;
+        }
+        .line .primary {
+          gap: 4px;
+          padding-inline: 7px;
+        }
+        .control {
+          padding-inline: 10px;
+        }
+        .controls {
+          grid-template-columns: 102px 1fr;
+        }
+        .outpower {
+          width: 43%;
+          font-size: 0.82rem;
+        }
+        .outpower strong {
+          font-size: 1.2rem;
+        }
+        .modes button {
+          padding: 5px 8px;
+        }
+        .logo {
+          font-size: 1.06rem;
+        }
+        .ledtxt {
+          font-size: 29px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      @media (max-width: 640px) {
+        .outpower strong {
+          white-space: nowrap;
+        }
+        .outpower span {
+          white-space: nowrap;
+        }
+        .outpower {
+          column-gap: 4px;
+        }
+        .outpower strong.long {
+          font-size: 1.06rem;
+          letter-spacing: -0.4px;
+        }
+      }
+      @media (max-width: 385px) {
+        .outpower strong.long {
+          font-size: 0.93rem;
+        }
+      }
+      .sr {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+      .modes .shorten {
+        margin-left: -5px;
+      }
+      #lab {
+        padding: 24px 26px 26px;
+      }
+      .labgrid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .experiment {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: #171824e6;
+        padding: 18px 20px;
+        border: 1px solid #36394c;
+        border-radius: 14px;
+        min-width: 0;
+      }
+      .experiment h2 {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+      .experiment h2 svg,
+      #recordbar svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .experiment h2 svg {
+        color: var(--lav);
+      }
+      .bigvalue {
+        font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.12;
+        font-variant-numeric: tabular-nums;
+      }
+      .experiment label,
+      .experiment .fine,
+      .expmeta,
+      .outputw {
+        font-size: 0.9rem;
+        color: #c2c4da;
+      }
+      .experiment label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: baseline;
+      }
+      .experiment output,
+      .experiment em {
+        font-style: normal;
+        font-weight: 600;
+        color: #f8f5ff;
+        font-variant-numeric: tabular-nums;
+      }
+      .experiment .fine {
+        margin-top: auto;
+      }
+      #lengthResult {
+        color: #b7ebe5;
+        font-weight: 500;
+      }
+      #lengthResult[data-ok='no'] {
+        color: #ffd09a;
+      }
+      .experiment .threshold {
+        margin: 0;
+      }
+      .experiment .threshold select {
+        appearance: none;
+        font: inherit;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        max-width: 135px;
+        border: 1px solid #555568;
+        background: #222435;
+        color: #faf8ff;
+        cursor: pointer;
+        border-radius: 6px;
+        padding: 4px 25px 4px 8px;
+      }
+      .threshold .drop {
+        position: relative;
+      }
+      .threshold .drop:after {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        width: 6px;
+        height: 6px;
+        content: '';
+        border: solid currentColor;
+        border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg);
+        pointer-events: none;
+      }
+      .fine b {
+        font-weight: 550;
+        color: #fff;
+      }
+      .expmeta {
+        margin-top: 13px;
+      }
+      .outputw {
+        color: inherit;
+        font-variant-numeric: tabular-nums;
+      }
+      .therm {
+        background: #323247;
+        height: 8px;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 5px 0 10px;
+        display: flex;
+      }
+      .therm span {
+        background: linear-gradient(90deg, #f6c684, #ff8358);
+        height: 100%;
+        display: block;
+      }
+      #heat {
+        color: #ffb487;
+      }
+      #rate {
+        color: #c6afff;
+      }
+      #leftPower {
+        color: #82e5e0;
+      }
+      #armA {
+        background: var(--a);
+      }
+      #armB {
+        background: var(--b);
+      }
+      #recordbar,
+      .labtools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      #recordbar {
+        justify-content: space-between;
+        border-top: 1px solid var(--edge);
+        background: #141520;
+        padding: 12px 22px;
+      }
+      #recordbar button {
+        min-height: 38px;
+        padding: 7px 11px;
+        font-size: 0.91rem;
+      }
+      #cloudState {
+        color: #c9cadd;
+      }
+      #firebase {
+        color: #d8c9ff;
+      }
+      #history,
+      #save {
+        min-height: 40px;
+      }
+      .statusline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #toast {
+        font-size: 0.9rem;
+        color: var(--a);
+        overflow-wrap: anywhere;
+      }
+      #logList {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 15px 0;
+      }
+      .logItem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid #3a3a4e;
+        padding: 12px 0 2px;
+        gap: 10px;
+      }
+      .logItem small {
+        font-size: 0.86rem;
+        display: block;
+        color: #bfbfd1;
+        margin: 2px 0;
+      }
+      #login label {
+        display: grid;
+        gap: 5px;
+        font-size: 0.93rem;
+        margin-top: 12px;
+      }
+      #login input,
+      #login textarea {
+        border: 1px solid #45475b;
+        background: #10111a;
+        color: white;
+        font: inherit;
+        border-radius: 9px;
+        padding: 9px;
+        width: 100%;
+        max-width: 100%;
+        resize: vertical;
+      }
+      #login textarea {
+        font-size: 0.88rem;
+      }
+      #login .primary {
+        margin-top: 14px;
+      }
+      #fbDialog .hint,
+      #logDialog .hint {
+        font-size: 0.92rem;
+        color: #c3c5dd;
+      }
+      #fbText {
+        color: #ffd395;
+        font-size: 0.94rem;
+        overflow-wrap: anywhere;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .longReading {
+        letter-spacing: -0.5px;
+      }
+      @media (max-width: 960px) {
+        .experiment {
+          padding: 13px 12px;
+        }
+        .labgrid {
+          gap: 10px;
+        }
+        #lab {
+          padding: 16px;
+        }
+        .experiment h2 {
+          font-size: 1rem;
+        }
+        .experiment label {
+          flex-wrap: wrap;
+          gap: 3px;
+        }
+        .experiment .fine {
+          font-size: 0.885rem;
+        }
+      }
+      @media (max-width: 800px) {
+        .labgrid {
+          grid-template-columns: 1fr;
+        }
+        .experiment {
+          padding: 15px;
+        }
+        .experiment label {
+          flex-wrap: nowrap;
+        }
+        .labtools,
+        .statusline {
+          gap: 4px;
+        }
+        #recordbar {
+          padding: 8px 10px;
+          gap: 5px;
+        }
+        #recordbar button {
+          padding: 6px 9px;
+        }
+        .modes button {
+          padding-inline: 10px;
+        }
+      }
+      @media (max-width: 640px) {
+        .modes button svg {
+          display: none;
+        }
+        .modes button {
+          font-size: 0.83rem;
+          padding-inline: 8px;
+        }
+        .modes {
+          padding: 2px;
+        }
+        .eyeline {
+          gap: 4px;
+          padding-inline: 9px;
+        }
+        .outputw {
+          grid-column: 1/-1;
+          font-size: 0.81rem;
+        }
+        .outpower {
+          gap: 3px;
+        }
+        .labtools {
+          margin-left: auto;
+        }
+        .statusline {
+          display: contents;
+        }
+        #toast:not(:empty) {
+          order: 5;
+          width: 100%;
+          padding: 5px;
+        }
+        #recordbar button {
+          font-size: 0.84rem;
+          padding: 6px 8px;
+        }
+        .modes {
+          gap: 0;
+        }
+        .modes .shorten {
+          display: none;
+        }
+      }
+      @media (max-width: 368px) {
+        #recordbar button {
+          padding: 5px 6px;
+          font-size: 0.81rem;
+        }
+        #recordbar svg {
+          display: none;
+        }
+        .eyeline {
+          padding-inline: 7px;
+        }
+        .modes button {
+          padding-inline: 6px;
+        }
+        #lab {
+          padding: 10px;
+        }
+        .experiment label {
+          flex-wrap: wrap;
+        }
+      }
+
+      #nCanvas {
+        display: block;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1200/404;
+      }
+      #neuros {
+        margin: auto;
+        max-width: min(1260px, 145vh);
+      }
+      #neuroSummary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 4% 17px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      #neuroSummary span {
+        font-size: 0.95rem;
+        font-weight: 580;
+      }
+      #neuroSummary b {
+        font-weight: 600;
+      }
+      #neuroSummary em {
+        font-style: normal;
+        color: #bfc8de;
+        font-size: 0.9rem;
+      }
+      #neuroSummary .dotsep {
+        font-size: 0.87rem;
+        color: #8f94ae;
+      }
+      #pulseTools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #pulse {
+        font-size: 0.87rem;
+        color: var(--lav);
+        border: 1px solid #413a5c;
+        padding: 6px 12px;
+        min-height: 36px;
+      }
+      #pulse svg {
+        width: 18px;
+        height: 18px;
+      }
+      #pulse:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #pulseTools[hidden] {
+        display: none;
+      }
+      #neuros .grpA {
+        color: var(--a);
+      }
+      #neuros .grpB {
+        color: var(--b);
+      }
+      #guide a {
+        color: #aee9fb;
+      }
+      #neuros canvas {
+        border: 0;
+      }
+      @media (min-width: 801px) and (max-height: 815px) {
+        #neuros {
+          max-width: 130vh;
+        }
+        .controls {
+          padding-block: 14px;
+        }
+        #neuroSummary {
+          padding-bottom: 11px;
+        }
+        #recordbar {
+          padding-block: 8px;
+        }
+        .line {
+          margin-bottom: 12px;
+        }
+        .row {
+          min-height: 54px;
+        }
+        main {
+          padding-top: 15px;
+        }
+        .control {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 960px) {
+        .modes .shorten {
+          display: none;
+        }
+        .eyeline {
+          padding: 13px 11px 0;
+        }
+        .modes button {
+          padding-inline: 10px;
+        }
+        #motion span {
+          display: none;
+        }
+        #motion {
+          border: 1px solid #39394a;
+          width: 37px;
+          min-height: 36px;
+        }
+        #neuroSummary {
+          gap: 7px;
+          padding: 3px 5px 13px;
+        }
+        #neuroSummary .dotsep {
+          display: none;
+        }
+      }
+      @media (max-width: 765px) {
+        .modes button svg {
+          display: none;
+        }
+        .modes button {
+          padding-inline: 7px;
+        }
+        .eyeline {
+          gap: 6px;
+        }
+        #pulseTools {
+          gap: 5px;
+        }
+      }
+      @media (max-width: 720px) {
+        #nCanvas {
+          aspect-ratio: 646/728;
+        }
+        #neuros {
+          max-width: 460px;
+        }
+        .eyeline {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .modes {
+          flex: 1;
+          justify-content: space-around;
+        }
+        .modes button {
+          font-size: 0.86rem;
+          flex: auto;
+          padding-inline: 6px;
+        }
+        #pulseTools {
+          margin-left: auto;
+        }
+        #neuroSummary em {
+          width: 100%;
+          text-align: center;
+        }
+        #neuroSummary span {
+          font-size: 0.88rem;
+        }
+        #neuroSummary em {
+          font-size: 0.82rem;
+        }
+        #pulse {
+          min-height: 34px;
+        }
+        #neuroSummary {
+          padding: 3px 5px 12px;
+        }
+        .line h1 {
+          font-size: clamp(1.35rem, 5.45vw, 2.25rem);
+        }
+        .line .titlebox p {
+          font-size: 0.91rem;
+        }
+        .line {
+          margin-bottom: 13px;
+        }
+        .modes button {
+          min-height: 34px;
+        }
+      }
+      @media (max-width: 568px) {
+        .modes {
+          width: 100%;
+          flex-basis: 100%;
+        }
+        .eyeline {
+          justify-content: space-between;
+          gap: 9px;
+        }
+        .eyeline #pulseTools {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .modes button {
+          font-size: 0.87rem;
+        }
+        .modes {
+          padding: 3px;
+        }
+        .line p {
+          font-size: 0.86rem;
+        }
+      }
+      @media (max-width: 382px) {
+        .modes button {
+          font-size: 0.79rem;
+          padding-inline: 3px;
+        }
+        .modes {
+          padding: 2px;
+        }
+        #neuroSummary em {
+          font-size: 0.79rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PART 2 • HTML content and controls -->
+    <!-- Edit the name and event badge here. -->
+    <header>
+      <div class="row wrap">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 39 36" aria-hidden="true">
+              <path d="M2 18C9 18 9 5 18 5S27 31 36 31" />
+              <path d="M2 25C12 25 12 12 19 12S27 24 36 24" />
+              <path d="M2 31C14 31 15 20 20 20S27 17 36 17" stroke="#62e0fe" /></svg
+            >Photon Lab
+          </div>
+          <span class="fest">STEM FEST</span>
+        </div>
+        <nav>
+          <button id="help">
+            <svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg
+            >How it works
+          </button>
+          <button class="square border" title="Full screen" aria-label="Full screen" id="full">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <!-- Edit the heading and opening sentence here. -->
+      <div class="line">
+        <div class="titlebox">
+          <h1><i>C. elegans</i> neural stimulation</h1>
+          <p>
+            Route light to A, B or both.<span class="hintWide">
+              The glow shows a virtual response, not a measured biological result.</span
+            >
+          </p>
+        </div>
+        <div class="tools">
+          <button class="primary" id="auto" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 4L20 12L6 20Z" fill="currentColor" /></svg
+            ><span>Auto demo</span></button
+          ><button
+            id="reset"
+            aria-label="Reset simulation"
+            class="square border"
+            title="Reset simulation"
+          >
+            <svg viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8 8 0 1 1 1.5 7" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="panel">
+        <section class="stage" id="stage" aria-label="Photonic circuit">
+          <div class="eyeline">
+            <div class="modes" role="group" aria-label="Simulation view">
+              <button aria-label="Neurons" id="neurons" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="12" r="4" />
+                  <path d="M8 9 4 5M14 10l5-5M14 15l5 4M8 15l-4 4" />
+                  <circle cx="4" cy="5" r="1.5" />
+                  <circle cx="19" cy="5" r="1.5" />
+                  <circle cx="19" cy="19" r="1.5" />
+                  <circle cx="4" cy="19" r="1.5" /></svg
+                >Neurons</button
+              ><button aria-label="Chip view" id="chipView" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                  <rect x="5" y="5" width="14" height="14" rx="2" />
+                  <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" />
+                  <rect x="9" y="9" width="6" height="6" rx="1" /></svg
+                >Chip<span class="shorten"> view</span>
+              </button>
+              <button aria-label="Wave view" id="waveView" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M1 12C6 12 6-6 12 12S18 12 23 12" /></svg>Wave<span
+                  class="shorten"
+                >
+                  view</span
+                ></button
+              ><button id="labView" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M4 4v16h16M9 15v-3m5 3V6m5 9V9" /></svg>Readings
+              </button>
+            </div>
+            <div id="pulseTools">
+              <button id="pulse">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg
+                >Replay pulse</button
+              ><button id="motion" title="Pause motion" aria-label="Pause motion">
+                <svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="3" /></svg
+                ><span>Pause motion</span>
+              </button>
+            </div>
+          </div>
+          <div id="neuros">
+            <canvas
+              id="nCanvas"
+              width="1200"
+              height="404"
+              role="img"
+              aria-label="Illustration of an MZI sending light to two virtual targets A and B in an enlarged view of the nerve ring of C. elegans."
+              >The optical switch directs light to one of two virtual groups or splits it
+              equally.</canvas
+            >
+            <div id="neuroSummary">
+              <span id="na" class="grpA"></span><span class="dotsep">/</span
+              ><span id="nb" class="grpB"></span><span class="dotsep">·</span
+              ><em>Illustrative targets · Simulated response</em>
+            </div>
+          </div>
+          <div id="lab" hidden>
+            <div class="labgrid">
+              <section class="experiment">
+                <h2>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0M12 9v8M18 6h3M18 10h2" />
+                    <circle cx="12" cy="17.5" r="1" /></svg
+                  >Heater power
+                </h2>
+                <div class="bigvalue" id="heat"></div>
+                <div>
+                  <span id="temp"></span>
+                  <div class="therm"><span id="hotma"></span></div>
+                </div>
+                <div>
+                  <label for="volts">Heater voltage <output id="vValue"></output></label
+                  ><input
+                    type="range"
+                    class="range"
+                    min="0"
+                    max="2"
+                    step=".01"
+                    value="1.41"
+                    id="volts"
+                  />
+                </div>
+                <div class="fine" id="energy"></div>
+                <div class="fine">
+                  Try <b>2 V</b>. Heating one path shifts the wave and sends the light to B.
+                </div>
+              </section>
+              <section class="experiment">
+                <h2>
+                  <svg viewBox="0 0 24 24"><path d="M2 16h4V7h5v9h4V7h5v9h2M2 21h20" /></svg>Data rate
+                </h2>
+                <div class="bigvalue" id="rate"></div>
+                <div>
+                  <label for="bits">Message size <output id="bitsValue"></output></label
+                  ><input
+                    class="range"
+                    type="range"
+                    id="bits"
+                    min="100"
+                    max="5000"
+                    step="100"
+                    value="1000"
+                  />
+                </div>
+                <div>
+                  <label for="seconds">Transfer time <output id="secondsValue"></output></label
+                  ><input type="range" class="range" id="seconds" min="1" max="10" value="2" />
+                </div>
+                <div class="fine" id="division"></div>
+                <div class="fine">A separate example. Halve the time to double the data rate.</div>
+              </section>
+              <section class="experiment">
+                <h2>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M2 12h4c5 0 5-7 10-7h6M6 12c5 0 5 7 10 7h6M16 9v6" /></svg
+                  >Light reaching A + B
+                </h2>
+                <div class="bigvalue" id="leftPower"></div>
+                <div>
+                  <div class="splitline">
+                    <span style="color: var(--a)" id="leftA"></span
+                    ><span style="color: var(--b)" id="leftB"></span>
+                  </div>
+                  <div class="therm"><span id="armA"></span><span id="armB"></span></div>
+                </div>
+                <div>
+                  <label for="length">Extra length per path <output id="lengthValue"></output></label
+                  ><input class="range" id="length" type="range" min="0" step=".1" max="10" value="0" />
+                </div>
+                <div class="fine" id="lost"></div>
+                <label class="threshold" for="target"
+                  >Minimum per output
+                  <span class="drop"
+                    ><select id="target">
+                      <option value="0.5">0.5 mW</option>
+                      <option selected value="1">1 mW</option>
+                      <option value="2">2 mW</option>
+                      <option value="4">4 mW</option>
+                    </select></span
+                  ></label
+                >
+                <div id="lengthResult" class="fine" aria-live="off"></div>
+              </section>
+            </div>
+            <p class="expmeta">
+              Simulated values · 200 Ω heater · 25 °C room · 10 mW laser when on · 1 dB/cm loss · Rounded
+              readings. Open <b>How it works</b> for the assumptions.
+            </p>
+          </div>
+          <div class="scene" id="scene" hidden>
+            <svg
+              id="chip"
+              viewBox="0 0 1160 350"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="A laser enters a chip from the left. Two paths split, pass through a phase shifter and a reference arm, then recombine into outputs A and B."
+            >
+              <defs>
+                <linearGradient id="chassis" x2=".3" y2="1">
+                  <stop stop-color="#6f7795" />
+                  <stop offset=".09" stop-color="#3a435b" />
+                  <stop offset=".62" stop-color="#24293e" />
+                  <stop offset="1" stop-color="#141a2a" />
+                </linearGradient>
+                <linearGradient id="plate" x1="0" y1="1" x2="1" y2=".1">
+                  <stop stop-color="#353856" />
+                  <stop offset=".2" stop-color="#181d31" />
+                  <stop offset=".47" stop-color="#2b2e47" />
+                  <stop offset=".82" stop-color="#151a2f" />
+                  <stop offset="1" stop-color="#30354e" />
+                </linearGradient>
+                <linearGradient id="gold" x2="0" y2="1">
+                  <stop stop-color="#ecddba" />
+                  <stop offset=".31" stop-color="#9b785d" />
+                  <stop offset=".44" stop-color="#634837" />
+                  <stop offset=".6" stop-color="#d3a674" />
+                  <stop offset=".82" stop-color="#85633f" />
+                  <stop offset="1" stop-color="#463641" />
+                </linearGradient>
+                <linearGradient id="facets">
+                  <stop stop-color="#111524" />
+                  <stop offset=".03" stop-color="#565c79" />
+                  <stop offset=".08" stop-color="#242b40" />
+                  <stop offset=".45" stop-color="#353b56" />
+                  <stop offset=".66" stop-color="#171c32" />
+                  <stop offset=".96" stop-color="#313750" />
+                  <stop offset="1" stop-color="#090c18" />
+                </linearGradient>
+                <linearGradient id="cylinder" x2="0" y2="1">
+                  <stop stop-color="#484c6a" />
+                  <stop offset=".17" stop-color="#acb9cf" />
+                  <stop offset=".33" stop-color="#454c6d" />
+                  <stop offset=".58" stop-color="#212440" />
+                  <stop offset=".82" stop-color="#0b0f1d" />
+                  <stop offset=".95" stop-color="#454b65" />
+                  <stop offset="1" stop-color="#1c2033" />
+                </linearGradient>
+                <linearGradient id="phaseBlock" x2="0" y2="1">
+                  <stop stop-color="#cdbaff" />
+                  <stop offset=".09" stop-color="#8576b6" />
+                  <stop offset=".3" stop-color="#473072" />
+                  <stop offset=".72" stop-color="#261645" />
+                  <stop offset="1" stop-color="#9688c4" />
+                </linearGradient>
+                <radialGradient id="flare">
+                  <stop stop-color="#fff" />
+                  <stop offset=".1" stop-color="#f2e0ff" />
+                  <stop offset=".26" stop-color="#b977ff" stop-opacity=".8" />
+                  <stop offset="1" stop-color="#885edf" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="socket">
+                  <stop stop-color="white" />
+                  <stop offset=".29" stop-color="#e5cbff" />
+                  <stop offset=".52" stop-color="#b18aff" />
+                  <stop offset=".76" stop-color="#5733af" />
+                  <stop offset="1" stop-color="#32255d" />
+                </radialGradient>
+                <pattern id="litho" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <path d="M0 0h12M0 0v12" stroke="#9ca7d2" stroke-opacity=".13" stroke-width=".6" />
+                </pattern>
+                <pattern id="pins" width="24" height="16" patternUnits="userSpaceOnUse">
+                  <rect x="4" width="12" height="16" fill="url(#gold)" rx="2" />
+                  <rect x="5" width="1.4" height="14" fill="#fff4d8" opacity=".38" />
+                </pattern>
+                <pattern id="ribs" width="8" height="10" patternUnits="userSpaceOnUse">
+                  <rect width="3.8" height="10" fill="#110827" opacity=".45" />
+                  <path d="M4 0v10" stroke="#eddcff" opacity=".25" />
+                </pattern>
+                <pattern id="etch" width="36" height="10" patternUnits="userSpaceOnUse">
+                  <rect
+                    x="2"
+                    y="2"
+                    width="29"
+                    height="5"
+                    rx="2"
+                    fill="#151827"
+                    stroke="#575e7d"
+                    stroke-width=".8"
+                  />
+                </pattern>
+                <filter
+                  id="glow"
+                  x="-50%"
+                  y="-120%"
+                  width="200%"
+                  height="340%"
+                  color-interpolation-filters="sRGB"
+                >
+                  <feGaussianBlur stdDeviation="4.5" />
+                </filter>
+                <filter
+                  id="soft"
+                  x="-40%"
+                  y="-100%"
+                  width="180%"
+                  height="300%"
+                  color-interpolation-filters="sRGB"
+                >
+                  <feGaussianBlur stdDeviation="11" />
+                </filter>
+                <g id="wires" stroke="#8288aa" stroke-opacity=".55" stroke-width="1" fill="none">
+                  <path
+                    d="M256 81h69l16 16h41m-126-8h57l17 17h31m-105-9h47l16 16h31m-94-8h26l17 18h28m-71-9h16l17 18h21m48-65v16l14 14h30l17-17h56m-108-13v12l12 11h18l19-19h59M305 67v7h28l15 16h4"
+                  />
+                  <g fill="#a7aecc" stroke="none">
+                    <circle cx="382" cy="97" r="2" />
+                    <circle cx="361" cy="106" r="2" />
+                    <circle cx="350" cy="113" r="2" />
+                    <circle cx="327" cy="123" r="2" />
+                    <circle cx="310" cy="132" r="2" />
+                    <circle cx="352" cy="90" r="2" />
+                  </g>
+                </g>
+                <g id="screw">
+                  <circle r="7" fill="#101324" stroke="#616a90" />
+                  <circle r="4.7" fill="url(#cylinder)" />
+                  <path d="M-3 2l6-4" stroke="#131b30" stroke-width="1.6" />
+                </g>
+                <path
+                  id="toproute"
+                  pathLength="100"
+                  d="M359 170 C402 170 403 105 458 105 H620 C674 105 676 170 719 170"
+                />
+                <path
+                  id="bottomroute"
+                  pathLength="100"
+                  d="M359 170 C402 170 403 235 458 235 H620 C674 235 676 170 719 170"
+                />
+                <path id="entrance" pathLength="100" d="M138 170H358v.01" />
+                <path id="outA" pathLength="100" d="M719 170C768 170 760 100 816 100H942" />
+                <path id="outB" pathLength="100" d="M719 170C768 170 760 238 816 238H942" />
+                <g id="paths">
+                  <use href="#toproute" />
+                  <use href="#bottomroute" />
+                  <use href="#entrance" />
+                  <use href="#outA" />
+                  <use href="#outB" />
+                </g>
+                <g id="arms">
+                  <use href="#toproute" />
+                  <use href="#bottomroute" />
+                  <use href="#entrance" />
+                </g>
+                <g id="junction">
+                  <circle r="23" fill="#10132b" stroke="#657095" stroke-width="2" />
+                  <circle r="18" fill="url(#facets)" stroke="#989adb" />
+                  <circle class="lit" r="28" fill="url(#flare)" />
+                  <circle class="lit" r="13" fill="url(#socket)" stroke="#e8d9ff" />
+                  <path
+                    d="M-6 0H0L6 -6M0 0L6 6"
+                    fill="none"
+                    stroke="#28114c"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </g>
+                <g id="end">
+                  <rect
+                    x="-11"
+                    y="-22"
+                    rx="4"
+                    width="25"
+                    height="44"
+                    fill="url(#facets)"
+                    stroke="#636f8d"
+                  />
+                  <rect
+                    x="-14"
+                    y="-15"
+                    rx="3"
+                    width="26"
+                    height="30"
+                    fill="url(#cylinder)"
+                    stroke="#8a92b1"
+                  />
+                  <ellipse cx="-11" rx="6" ry="14" fill="#121729" stroke="#b0bddb" />
+                  <ellipse class="powered" cx="-11" rx="4" ry="10" fill="currentColor" />
+                  <circle class="powered" cx="-11" r="11" fill="currentColor" filter="url(#glow)" />
+                </g>
+              </defs>
+              <g>
+                <rect
+                  x="221"
+                  y="70"
+                  width="640"
+                  height="239"
+                  rx="20"
+                  fill="#02030b"
+                  opacity=".85"
+                  filter="url(#soft)"
+                />
+                <rect x="262" y="48" width="563" height="16" fill="url(#pins)" />
+                <rect x="262" y="291" width="563" height="17" fill="url(#pins)" />
+                <rect
+                  x="222"
+                  y="68"
+                  width="634"
+                  height="230"
+                  rx="17"
+                  fill="url(#facets)"
+                  stroke="#6a718f"
+                  stroke-width="1.2"
+                />
+                <rect x="240" y="284" width="597" height="8" rx="3" fill="url(#etch)" />
+                <rect
+                  x="222"
+                  y="57"
+                  width="634"
+                  height="226"
+                  rx="16"
+                  fill="url(#chassis)"
+                  stroke="#8995b0"
+                  stroke-width="1.5"
+                />
+                <rect
+                  x="231"
+                  y="64"
+                  width="616"
+                  height="212"
+                  rx="10"
+                  fill="#0a101d"
+                  stroke="#131622"
+                  stroke-width="3"
+                />
+                <rect
+                  x="237"
+                  y="67"
+                  width="604"
+                  height="205"
+                  rx="8"
+                  fill="url(#plate)"
+                  stroke="#74799d"
+                />
+                <rect x="237" y="67" width="604" height="205" rx="8" fill="url(#litho)" />
+                <use href="#wires" />
+                <use href="#wires" transform="translate(1078 0) scale(-1 1)" />
+                <use href="#wires" transform="translate(0 340) scale(1 -1)" />
+                <use href="#wires" transform="translate(1078 340) scale(-1 -1)" />
+                <use href="#screw" x="248" y="78" />
+                <use href="#screw" x="830" y="78" />
+                <use href="#screw" x="248" y="261" />
+                <use href="#screw" x="830" y="261" />
+                <path
+                  d="M443 135l-14 14v42l15 14h190l15-14v-42l-14-14z"
+                  stroke="#65678c"
+                  fill="#171a2b"
+                  opacity=".65"
+                />
+                <rect x="439" y="143" width="200" height="54" rx="13" fill="#101523" stroke="#464a6b" />
+                <path d="M450 170h178" stroke="#9594be" stroke-opacity=".34" stroke-dasharray="2 5" />
+                <path
+                  id="smallRef"
+                  d=""
+                  fill="none"
+                  stroke="#dcdaf6"
+                  stroke-width="1.8"
+                  stroke-dasharray="5 3"
+                />
+                <path id="smallShift" d="" fill="none" stroke="#b084ff" stroke-width="2.6" />
+                <rect
+                  x="214"
+                  y="145"
+                  width="29"
+                  height="50"
+                  rx="5"
+                  fill="url(#cylinder)"
+                  stroke="#7581a1"
+                />
+                <g fill="url(#cylinder)" stroke="#7581a1">
+                  <rect x="839" y="81" width="24" height="38" rx="5" />
+                  <rect x="839" y="219" width="24" height="38" rx="5" />
+                </g>
+                <g fill="none" stroke-linecap="round">
+                  <use href="#paths" stroke="#040816" stroke-width="18" />
+                  <use href="#paths" stroke="#48486c" stroke-width="13" />
+                  <use href="#paths" stroke="#171729" stroke-width="10" />
+                  <g class="lit" stroke="#aa54ff">
+                    <use href="#arms" stroke-width="23" opacity=".54" filter="url(#soft)" />
+                    <use href="#arms" stroke="#bb7fff" stroke-width="11" filter="url(#glow)" />
+                    <use href="#arms" stroke="#b07eff" stroke-width="7" />
+                    <use href="#arms" stroke="#ecdeff" stroke-width="3.2" />
+                    <use href="#arms" class="sweep" stroke="#fff" stroke-width="5.4" />
+                  </g>
+                  <g id="rayA" class="lit" stroke="var(--a)">
+                    <use href="#outA" stroke-width="23" opacity=".42" filter="url(#soft)" />
+                    <use href="#outA" stroke-width="11" filter="url(#glow)" />
+                    <use href="#outA" stroke-width="5" />
+                    <use href="#outA" stroke="#eaffff" stroke-width="2" />
+                    <use href="#outA" class="sweep short" stroke="#fff" stroke-width="5.4" />
+                  </g>
+                  <g id="rayB" class="lit" stroke="var(--b)">
+                    <use href="#outB" stroke-width="23" opacity=".45" filter="url(#soft)" />
+                    <use href="#outB" stroke-width="11" filter="url(#glow)" />
+                    <use href="#outB" stroke-width="5" />
+                    <use href="#outB" stroke="#fff8e7" stroke-width="2" />
+                    <use href="#outB" class="sweep short" stroke="#fff" stroke-width="5.4" />
+                  </g>
+                </g>
+                <g transform="translate(54 170)">
+                  <rect y="-24" width="68" height="48" rx="9" fill="url(#cylinder)" stroke="#7482a7" />
+                  <ellipse rx="7" ry="22" fill="url(#facets)" stroke="#8288ac" />
+                  <rect x="4" y="-21" width="43" height="42" fill="url(#ribs)" />
+                  <rect
+                    x="51"
+                    y="-26"
+                    width="18"
+                    height="52"
+                    rx="5"
+                    fill="url(#cylinder)"
+                    stroke="#9aa0bf"
+                  />
+                  <rect
+                    x="67"
+                    y="-17"
+                    width="24"
+                    height="34"
+                    rx="3"
+                    fill="url(#cylinder)"
+                    stroke="#797e9e"
+                  />
+                  <ellipse cx="90" rx="6.5" ry="16" fill="#171225" stroke="#c6c5ed" />
+                  <ellipse class="lit" cx="91" rx="5" ry="11" fill="#f2eaff" />
+                  <ellipse class="lit" cx="93" rx="43" ry="33" fill="url(#flare)" />
+                </g>
+                <use href="#end" x="950" y="100" style="color: var(--a)" id="socketA" />
+                <use href="#end" x="950" y="238" style="color: var(--b)" id="socketB" />
+                <use href="#junction" x="359" y="170" />
+                <use href="#junction" transform="translate(719 170) scale(-1 1)" />
+                <g transform="translate(539 105)">
+                  <rect x="-55" y="-17" width="110" height="39" rx="6" fill="#0b0c17" stroke="#717899" />
+                  <rect
+                    x="-55"
+                    y="-20"
+                    width="110"
+                    height="38"
+                    rx="6"
+                    fill="url(#phaseBlock)"
+                    stroke="#b0a1ce"
+                    stroke-width="1.25"
+                  />
+                  <rect x="-49" y="-17" width="98" height="32" rx="2" fill="url(#ribs)" />
+                  <rect x="-27" y="-15" width="54" height="28" rx="6" fill="#25183b" stroke="#655586" />
+                  <text
+                    id="chipDegree"
+                    fill="#faf5ff"
+                    font-size="17"
+                    font-weight="600"
+                    text-anchor="middle"
+                    y="5"
+                  >
+                    90°
+                  </text>
+                </g>
+                <g class="hair">
+                  <path d="M539 37V82M359 196v119M719 196v119" />
+                  <g fill="#bfbde0">
+                    <circle cx="539" cy="82" r="2.4" />
+                    <circle cx="359" cy="196" r="2.4" />
+                    <circle cx="719" cy="196" r="2.4" />
+                  </g>
+                </g>
+                <g class="ledtxt">
+                  <text x="539" y="26">Phase shifter</text>
+                  <text x="359" y="336">Splitter</text>
+                  <text x="719" y="336">Combiner</text>
+                </g>
+              </g>
+            </svg>
+            <div class="inpower" id="laserLabel">Laser</div>
+            <div id="waves" class="wave" hidden>
+              <div class="key">
+                <span><i></i>Upper path</span><span><i></i>Lower path</span
+                ><span id="offset">90° apart</span>
+              </div>
+              <svg
+                viewBox="0 0 800 200"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Relative timing of the two waves just before they recombine"
+              >
+                <defs>
+                  <pattern id="wgrid" width="50" height="25" patternUnits="userSpaceOnUse">
+                    <path d="M0 0H50M0 0V25" stroke="#b5b3eb" stroke-opacity=".16" fill="none" />
+                  </pattern>
+                </defs>
+                <rect width="800" height="200" fill="url(#wgrid)" />
+                <path d="M0 100H800" stroke="#8886a9" stroke-opacity=".7" />
+                <path
+                  id="shiftWave"
+                  d=""
+                  fill="none"
+                  stroke="#b994ff"
+                  stroke-width="5.2"
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  id="refWave"
+                  d=""
+                  fill="none"
+                  stroke="#f5f5ff"
+                  stroke-width="2.5"
+                  stroke-dasharray="6 6"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
+            <div class="outpower opA">
+              <span>Output A</span><strong id="a">50%</strong><span class="outputw" id="mwa"></span>
+              <div class="meter"><i id="ma"></i></div>
+            </div>
+            <div class="outpower opB">
+              <span>Output B</span><strong id="b">50%</strong><span class="outputw" id="mwb"></span>
+              <div class="meter"><i id="mb"></i></div>
+            </div>
+          </div>
+        </section>
+        <div class="controls">
+          <div class="control">
+            <h2>Laser</h2>
+            <button id="laser" role="switch" aria-checked="true" aria-label="Laser power">
+              <span class="track"><i></i></span><span id="laserState">On</span>
+            </button>
+          </div>
+          <div class="control">
+            <div class="splitline">
+              <label for="phase">Phase shift</label><output id="degree" for="phase">90°</output>
+            </div>
+            <div>
+              <input type="range" id="phase" class="range" min="0" max="180" step="1" value="90" />
+              <div class="smallbar"><span>0°</span><span>90°</span><span>180°</span></div>
+            </div>
+          </div>
+          <div class="control">
+            <h2>Quick settings</h2>
+            <div role="group" aria-label="Quick phase settings" class="choice">
+              <button data-angle="0" aria-pressed="false">A only</button
+              ><button data-angle="90" aria-pressed="true">50 / 50</button
+              ><button data-angle="180" aria-pressed="false">B only</button>
+            </div>
+          </div>
+        </div>
+        <div id="recordbar">
+          <div class="statusline">
+            <button id="firebase" title="Firebase connection">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 18a5 5 0 1 1 .8-10 6.2 6.2 0 0 1 12 2 4 4 0 1 1 0 8z" /></svg
+              ><span id="cloudState">Firebase setup</span></button
+            ><span role="status" id="toast"></span>
+          </div>
+          <div class="labtools">
+            <button class="border" id="history">Saved runs</button
+            ><button class="border" id="save">
+              <svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v13H3V3h2M8 3v6h8V3M7 21v-7h10v7" /></svg>Save
+              run
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-9v.6" stroke-width="2.2" />
+        </svg>
+        <p id="insight"></p>
+      </div>
+      <div class="sr" id="read" role="status"></div>
+    </main>
+    <dialog id="logDialog" aria-labelledby="logTitle">
+      <div class="splitline">
+        <h2 id="logTitle">Saved experiments</h2>
+        <button class="border" id="closeLog">Close</button>
+      </div>
+      <p class="hint" id="logHint"></p>
+      <div class="choice" id="filterLogs">
+        <button id="pickLocal" aria-pressed="true">This device</button
+        ><button id="pickRemote" aria-pressed="false">Firebase</button>
+      </div>
+      <div id="logList" aria-live="polite"></div>
+      <button class="border" id="csv">Download CSV</button>
+    </dialog>
+    <dialog id="fbDialog" aria-labelledby="cloudTitle">
+      <div class="splitline">
+        <h2 id="cloudTitle">Firebase sync</h2>
+        <button class="border" id="closeCloud">Close</button>
+      </div>
+      <p>
+        Use <b>Save run</b> to send the current experiment to your Firebase Realtime Database. Open
+        <b>Saved runs</b> on another device signed into the same demo account to see new results.
+      </p>
+      <p id="fbText" role="status"></p>
+      <form id="login" autocomplete="off">
+        <details id="projectInfo">
+          <summary>One-time setup for a teacher</summary>
+          <p class="hint">
+            In a dedicated Firebase project, register a web app, create a Realtime Database in locked
+            mode, set up an Email/Password demo user and apply the private rules in the kit. Copy the web
+            app configuration after creating the database.
+          </p>
+          <p class="hint">
+            On Firebase Hosting, the app can find its own project settings. Otherwise paste the web
+            configuration below. Never paste a private key.
+          </p>
+        </details>
+        <label id="configLabel"
+          >Firebase web configuration<textarea
+            id="configInput"
+            rows="3"
+            maxlength="4000"
+            spellcheck="false"
+            placeholder="Paste the firebaseConfig object from Project settings"
+          ></textarea>
+        </label>
+        <label
+          >Demo account email<input
+            type="email"
+            id="email"
+            required
+            autocomplete="off"
+            placeholder="Teacher-managed demo account"
+        /></label>
+        <label
+          >Demo account password<input
+            type="password"
+            id="password"
+            required
+            autocomplete="off"
+            placeholder="Use a dedicated Firebase user"
+        /></label>
+        <button class="primary" id="connect" type="submit">Connect Firebase</button>
+      </form>
+      <button id="disconnect" class="border" hidden>Disconnect</button>
+      <p class="hint">
+        The simulator works without an account. Only experiments you choose to save while connected are
+        sent. Sign-in lasts for this page session.
+      </p>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideHead">
+      <div class="splitline">
+        <h2 id="guideHead">How the routing works</h2>
+        <button class="square border" id="close" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p>
+        <i>Caenorhabditis elegans</i> is a tiny roundworm. The dotted lines enlarge its head region,
+        where the nerve ring processes sensory signals.
+        <a
+          href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3117073/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Anatomy reference</a
+        >
+      </p>
+      <p>
+        <b>Follow the light.</b> Select A only, B only or 50 / 50. The light travels through an optical
+        switch. A glow then spreads through the selected virtual group. Turn the laser off to show both
+        groups at rest.
+      </p>
+      <p>
+        Groups A and B are invented teaching examples. Their positions, colour, response and timing are
+        illustrative. The worm drawing does not predict movement. The percentages refer to light, not the
+        percentage of neurons firing.
+      </p>
+      <p>
+        A photonic chip guides light through tiny paths called <b>waveguides</b>. This optical switch is
+        a Mach–Zehnder interferometer.
+      </p>
+      <ol>
+        <li>
+          <b>Split.</b> The laser sends light into a splitter. Each path carries half the input power.
+        </li>
+        <li>
+          <b>Shift.</b> The phase shifter moves the peaks of one wave relative to the other. In Wave
+          view, watch the solid and dashed lines.
+        </li>
+        <li>
+          <b>Recombine.</b> Where the waves reinforce each other, the output gets brighter. Where they
+          cancel, it gets darker. This is called interference.
+        </li>
+      </ol>
+      <details open>
+        <summary>Try it with a visitor</summary>
+        <p>
+          Select <b>A only</b>. Ask, “Can you make both outputs equally bright using just the slider?”
+        </p>
+        <p>
+          At <b>90°</b> each output gets half the remaining power. Move to <b>180°</b> and all the
+          remaining light goes to B. The laser stayed on the whole time.
+        </p>
+      </details>
+      <details>
+        <summary>What can a real chip do?</summary>
+        <p>
+          An optical switch can direct a light signal carrying data into a different path. Think of
+          sending a message to one of two receivers through optical fibres.
+        </p>
+      </details>
+      <details>
+        <summary>Test three student questions</summary>
+        <p>
+          <b>How hot?</b> Select Readings and move the heater from 0 to 2 V. Heat changes the phase of
+          the top wave. Return to Chip view to see the light move to B.
+        </p>
+        <p>
+          <b>How fast?</b> Set the message to 1,000 bits. Compare two seconds with one second. This is a
+          separate transfer example, independent of the laser and heater.
+        </p>
+        <p>
+          <b>Where does light go?</b> Choose 50 / 50. Increase extra length from 0 to 3 cm. With the
+          target at 1 mW per output, compare 6.9 cm and 7 cm. The dimmer output sets the limit. Splitting
+          divides the available light, while longer paths cause loss.
+        </p>
+      </details>
+      <details>
+        <summary>About this model</summary>
+        <p>
+          We assume a steady laser, two balanced couplers and equal losses in the two arms. For phase
+          difference φ, A gets cos²(φ/2) of the remaining light and B gets sin²(φ/2). The output
+          percentages are rounded shares of the surviving light. With extra length L in cm per arm, the
+          total milliwatts reaching A and B are 10 × 10<sup>−L/10</sup> for an assumed 1 dB/cm. Actual
+          attenuation depends on fabrication and wavelength. The maximum extra length for both outputs
+          equals 10 log₁₀(P₀ / target) cm, rounded down to the slider step. P₀ is the smaller output
+          power at zero extra length. This assumes a loss of 1 dB/cm. Actual chip dimensions require
+          measured parameters. The laser switch sets both outputs to zero when off.
+        </p>
+        <p>
+          Example heater only. Power in watts = V² / 200 Ω. A 20 mW heater setting gives a 180° shift. We
+          assume 25 °C ambient and 0.5 °C rise per mW at steady state. The laser switch does not turn off
+          this heater. No physical temperature or maximum data speed is measured.
+        </p>
+        <p>
+          The colours identify the paths. A real switch can route a single wavelength to either port. The
+          chip layout, waves and light speed are illustrations.
+        </p>
+      </details>
+      <button class="primary" id="try">Start with A only</button>
+    </dialog>
+
+    <!-- Keep this order. These classic scripts also work when the file is opened offline. -->
+    <!-- PART 3 • JavaScript calculations -->
+    <script>
+      'use strict';
+      // Optical power and heater calculations for the classroom simulation.
+      // Angles are in degrees, lengths in centimetres and optical powers in milliwatts.
+      // The two outputs share the remaining power after both paths lose the same fraction.
+
+      // The interferometer has two balanced splitters. Changing the relative phase
+      // moves power between outputs. Both outputs are dark when the laser is off.
+      function fractions(angle, on) {
+        if (!on) return [0, 0];
+        const a = angle === 180 ? 0 : 100 * Math.cos((angle * Math.PI) / 360) ** 2;
+        return [a, 100 - a];
+      }
+
+      // With the assumed 1 dB/cm loss, 10 cm leaves one tenth of the input.
+      function transmission(lengthCm) {
+        return 10 ** (-lengthCm / 10);
+      }
+
+      // 200 ohms gives 20 mW at 2 V. In this model 20 mW produces a 180 degree shift.
+      function phaseFromVoltage(volts) {
+        return Number((45 * volts ** 2).toFixed(6));
+      }
+
+      // The weaker port determines the longest allowed path. Round DOWN to the
+      // 0.1 cm slider step to stay within the target.
+      function lengthCheck(x) {
+        const baseline = x.on ? Math.min(...fractions(x.phase, true)) / 10 : 0;
+        if (baseline < x.minimum - 1e-10) return { possible: false, ok: false, max: 0 };
+        const limit = 10 * Math.log10(baseline / x.minimum);
+        return { possible: true, ok: limit + 1e-10 >= x.lengthCm, max: Math.floor((limit + 1e-9) * 10) / 10 };
+      }
+      // x contains the settings from inputs() in app.js, or one saved experiment.
+      function model(x) {
+        // Heat is the heater power in mW. Use it to estimate the steady temperature.
+        // The rate is an independent message-size exercise in bits per second.
+        const heat = (20 * x.phase) / 180;
+        const voltage = Math.sqrt(heat * 0.2);
+        const input = x.on ? 10 : 0;
+        const total = input * transmission(x.lengthCm);
+        const a = (total * fractions(x.phase, x.on)[0]) / 100;
+        return {
+          voltage,
+          heat,
+          temp: 25 + 0.5 * heat,
+          rate: x.bits / x.seconds,
+          input,
+          total,
+          a,
+          b: total - a,
+          loss: input - total,
+        };
+      }
+    </script>
+    <!-- PART 4 • Worm and neuron animation -->
+    <script>
+      'use strict';
+      // This canvas is drawn from scratch on each frame. A and B are fictional targets.
+      /* Visual communication model. All neural groups and responses are illustrative. */
+      function drawNeural(ctx, state) {
+        const g = ctx,
+          pi = Math.PI,
+          tau = pi * 2,
+          { time: t, phase: deg, laser, length: len, compact = false, freeze = false } = state;
+        const angle = (deg * pi) / 180;
+        const rgbA = '#52ebff',
+          rgbB = '#ffad66',
+          violet = '#be98ff',
+          ice = '#e6efff',
+          muted = '#b2c3df';
+        const ink = '#0d1221',
+          intensity = laser ? transmission(len) : 0;
+        const a = deg === 180 ? 0 : Math.cos(angle / 2) ** 2,
+          pA = intensity * a,
+          pB = intensity * (1 - a);
+        const sat = (v) => Math.max(0, Math.min(1, v));
+        const mix = (a, b, u) => a + (b - a) * u;
+        const inkA = (s, o) =>
+          s +
+          Math.round(sat(o) * 255)
+            .toString(16)
+            .padStart(2, '0');
+        const tick = freeze ? 1.69 : ((t % 2.8) + 2.8) % 2.8;
+        const pulse = (v) => Math.exp(-v * v);
+        const glowAt = (n) => (freeze ? 1 : pulse((tick - 1.62 - 0.21 * n) / 0.32));
+        const pct = (v) =>
+          v === 0
+            ? '0%'
+            : v < 0.0005
+              ? '<0.1%'
+              : v < 1 && v > 0.9995
+                ? '>99.9%'
+                : Number((v * 100).toFixed(1)) + '%';
+        const font = state.font || 'Inter, "Segoe UI", Arial, sans-serif';
+        g.save();
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        let seed = 123456;
+        const random = () => {
+          seed = (1664525 * seed + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        function txt(s, x, y, size, c, weight = 500, align = 'center', italic = false) {
+          g.font = (italic ? 'italic ' : '') + weight + ' ' + size + 'px ' + font;
+          g.fillStyle = c;
+          g.textAlign = align;
+          g.textBaseline = 'middle';
+          g.fillText(s, x, y);
+        }
+        function box(x, y, w, h, r, fill, stroke, thickness = 1.2) {
+          g.beginPath();
+          g.roundRect(x, y, w, h, r);
+          if (fill) {
+            g.fillStyle = fill;
+            g.fill();
+          }
+          if (stroke) {
+            g.lineWidth = thickness;
+            g.strokeStyle = stroke;
+            g.stroke();
+          }
+        }
+        function disc(x, y, r, c, stroke, w = 1) {
+          g.beginPath();
+          g.arc(x, y, r, 0, tau);
+          if (c) {
+            g.fillStyle = c;
+            g.fill();
+          }
+          if (stroke) {
+            g.strokeStyle = stroke;
+            g.lineWidth = w;
+            g.stroke();
+          }
+        }
+        function shine(x, y, r, c, amt) {
+          if (amt <= 0.001) return;
+          const v = g.createRadialGradient(x, y, 0, x, y, r);
+          v.addColorStop(0, inkA(c, amt));
+          v.addColorStop(0.34, inkA(c, amt * 0.46));
+          v.addColorStop(1, inkA(c, 0));
+          disc(x, y, r, v);
+        }
+        function line(points, c, w, close = false) {
+          g.beginPath();
+          g.moveTo(...points[0]);
+          for (let j = 1; j < points.length; j++) g.lineTo(...points[j]);
+          if (close) {
+            g.closePath();
+            g.fillStyle = c;
+            g.fill();
+          } else {
+            g.strokeStyle = c;
+            g.lineWidth = w;
+            g.stroke();
+          }
+        }
+        function grad(x, y, xx, yy, colors) {
+          const gr = g.createLinearGradient(x, y, xx, yy);
+          colors.forEach((col, i) => gr.addColorStop(i / (colors.length - 1), col));
+          return gr;
+        }
+        function bez(p0, p1, p2, p3, n = 35) {
+          let pts = [];
+          for (let k = 0; k <= n; k++) {
+            const u = k / n,
+              v = 1 - u;
+            pts.push(
+              [0, 1].map(
+                (i) => v ** 3 * p0[i] + 3 * v * v * u * p1[i] + 3 * v * u * u * p2[i] + u ** 3 * p3[i]
+              )
+            );
+          }
+          return pts;
+        }
+        function at(path, pos) {
+          const q = sat(pos) * (path.length - 1),
+            k = Math.min(Math.floor(q), path.length - 2),
+            f = q - k;
+          return [mix(path[k][0], path[k + 1][0], f), mix(path[k][1], path[k + 1][1], f)];
+        }
+        function travel(path, p, c, energy = 1, rad = 4.7) {
+          if (p < 0 || p > 1.18 || energy < 0.0001) return;
+          const e = Math.sqrt(energy) * sat((1.18 - p) * 6);
+          for (let i = 12; i > 0; i--) {
+            const v = p - i * 0.013;
+            if (v < 0 || v > 1) continue;
+            const xy = at(path, v);
+            disc(...xy, rad * (1 - i / 15), inkA(c, e * (1 - i / 15)));
+          }
+          const xy = at(path, p);
+          shine(...xy, 25, c, 0.83 * e);
+          disc(...xy, rad + 1, inkA(c, e));
+          disc(...xy, rad * 0.67, inkA('#ffffff', e));
+        }
+        function ray(points, c, p, frequencyStart, duration) {
+          line(points, '#040a1a', 13);
+          line(points, '#37425c', 10);
+          line(points, '#162139', 7);
+          if (p < 0.00001) return;
+          const strength = Math.pow(p, 0.54);
+          line(points, inkA(c, 0.07 * strength), 24);
+          line(points, inkA(c, 0.13 * strength), 14);
+          line(points, inkA(c, 0.77 * strength), 6);
+          line(points, inkA(c, 0.85 * strength), 3.1);
+          line(points, inkA('#ffffff', 0.63 * strength), 1.25);
+          if (!freeze) travel(points, (tick - frequencyStart) / duration, c, p, 5.6);
+        }
+        // A transparent, tapered nematode. The inset points to the nerve ring in the head.
+        const spine = bez([979, 186], [1010, 183], [1070, 51], [1136, 102], 85)
+          .concat(bez([1136, 102], [1208, 159], [1046, 215], [1053, 279], 88).slice(1))
+          .concat(bez([1053, 279], [1063, 345], [1135, 330], [1180, 283], 72).slice(1));
+        function buildWorm() {
+          const sw = freeze ? 0 : Math.sin(0.91 * t);
+          const worm = spine.map(([x, y], k) => {
+            const s = k / (spine.length - 1);
+            return [x + (freeze ? 0 : s * s * 6 * Math.sin(5 * s + 1.15 * t)), y + sw * 8 * s * s];
+          });
+          const layer = (r) => {
+            return worm.map(([x, y], k) => {
+              const prev = worm[Math.max(0, k - 1)],
+                next = worm[Math.min(k + 1, worm.length - 1)];
+              const ang = Math.atan2(next[1] - prev[1], next[0] - prev[0]),
+                u = k / (worm.length - 1);
+              const width =
+                20.5 * Math.pow(Math.max(0, Math.sin(pi * u ** 0.76)), 0.53) * Math.min(1, Math.sqrt(k / 2.3));
+              return [x - Math.sin(ang) * width * r, y + Math.cos(ang) * width * r];
+            });
+          };
+          const contour = layer(1).concat(layer(-1).reverse());
+          line(contour, grad(1000, 75, 1166, 339, ['#477894', '#29516d', '#273b5f', '#223f60']), 1, true);
+          line(contour, '#86cbe7', 1.6);
+          line(layer(-0.85), '#c5f5fe77', 1.45);
+          line(layer(0.86), '#b7e8ee5c', 1);
+          line(layer(0.63), '#8ff0cd70', 1.15);
+          line(layer(-0.56), '#57dfda65', 1.25);
+          const gut = layer(0);
+          for (let k = 0; k < gut.length - 1; k += 2) {
+            const u = k / (gut.length - 1);
+            const p = worm[k],
+              q = worm[k + 1];
+            const size = Math.max(0.1, Math.sin(pi * u ** 0.73) ** 0.47);
+            line([p, q], inkA('#91afc2', 0.16), size * 16);
+            if (k > 25 && k < 200) {
+              const xy = layerSample(worm, k, (random() - 0.5) * 7);
+              disc(...xy, 1.15 + random() * 1.8, '#b5dfe239');
+            }
+          }
+          function layerSample(w, k, delta) {
+            const [x, y] = w[k],
+              ang = Math.atan2(w[k + 1][1] - y, w[k + 1][0] - x);
+            return [x - Math.sin(ang) * delta, y + Math.cos(ang) * delta];
+          }
+          line(gut.slice(0, 37), '#a0d2d8', 3);
+          disc(...gut[13], 3.8, '#8bb5ce', '#bcdbdf', 0.7);
+          disc(...gut[32], 5.3, '#789cbb', '#afd8e4', 0.85);
+          const dots = layer(0.62);
+          for (let k = 8; k < 221; k += 5) disc(...dots[k], 1.35, '#c2ede7');
+          for (const i of [7, 10, 13, 16, 18, 20, 22, 26, 28, 31]) {
+            disc(...layerSample(worm, i, -4 - random() * 4), 1.7, '#d5d7ef');
+          }
+          const [nx, ny] = worm[22];
+          g.save();
+          g.translate(nx, ny);
+          g.rotate(-0.73);
+          for (let k = -2; k <= 2; k++) {
+            g.beginPath();
+            g.ellipse(k * 2, 0, 4.4, 12.3, 0, 0, tau);
+            g.lineWidth = 1.2;
+            g.strokeStyle = '#c9d4ff95';
+            g.stroke();
+          }
+          for (const [sgn, v, c] of [
+            [-1, pA, rgbA],
+            [1, pB, rgbB],
+          ]) {
+            if (v > 0.00001) {
+              shine(0, sgn * 7, 18, c, Math.sqrt(v) * (0.44 + 0.56 * glowAt(0)));
+              disc(0, sgn * 7, 3.1, c);
+            }
+          }
+          g.restore();
+          disc(nx, ny, 21, null, '#cfdbec', 1.45);
+          disc(nx, ny, 25, null, '#c2daff44', 1);
+          g.setLineDash([4, 5]);
+          line(
+            [
+              [nx - 16, ny - 16],
+              [887, 88],
+            ],
+            '#9eaed1aa',
+            1.2
+          );
+          line(
+            [
+              [nx - 12, ny + 17],
+              [899, 305],
+            ],
+            '#9eaed1aa',
+            1.2
+          );
+          g.setLineDash([]);
+          line(
+            [
+              [nx + 8, ny + 21],
+              [nx + 8, 216],
+              [nx - 20, 236],
+            ],
+            '#a5c4da',
+            1
+          );
+          txt('Head', nx - 26, 249, 17, muted);
+          txt('C. elegans', 1081, 43, 22, ice, 500, 'center', true);
+          txt('Tail', 1153, 344, 17, muted);
+        }
+        // Enlarged area with two invented groups. The branching highlights are symbolic.
+        function drawInset() {
+          const x = 780,
+            y = 202,
+            R = 151;
+          disc(x, y, R + 6, '#090f20', '#34445e');
+          disc(x, y, R, '#101c30', '#7384a6', 1.5);
+          g.save();
+          g.beginPath();
+          g.arc(x, y, R - 2, 0, tau);
+          g.clip();
+          shine(x, y, 169, '#246191', 0.28);
+          for (let k = 0; k < 160; k++) {
+            const a = random() * tau,
+              rad = Math.sqrt(random()) * 153;
+            disc(x + rad * Math.cos(a), y + rad * Math.sin(a), 0.75 + random() * 1.5, '#b3d7f423');
+          }
+          for (let k = 0; k < 44; k++) {
+            const q = random() * tau,
+              rr = 82 + random() * 49;
+            let pts = [];
+            for (let j = 0; j < 54; j++) {
+              const b = q + j * 0.054,
+                r = rr + 14 * Math.sin(4 * b + q) + 7 * Math.cos(k + b * 3);
+              pts.push([x + Math.cos(b) * r, y + 0.92 * Math.sin(b) * r]);
+            }
+            line(pts, '#95bada25', 0.95);
+            for (const idx of [9, 28, 46]) disc(...pts[idx], random() * 2.4 + 1, '#93b5da70');
+          }
+          for (let k = 0; k < 36; k++) {
+            const a = random() * tau,
+              rad = 104 + random() * 38;
+            const cx = x + Math.cos(a) * rad,
+              cy = y + Math.sin(a) * rad,
+              r = 2 + random() * 3.5;
+            disc(cx, cy, r, '#2b3c57', '#7189a97a');
+            disc(cx - 1, cy - 1, r * 0.42, '#829bb069');
+          }
+          for (let k = 0; k < 6; k++) {
+            g.beginPath();
+            g.ellipse(x + 5, y, 54 + k * 2.4, 28 + k * 2, 0, 0, tau);
+            g.strokeStyle = k == 0 ? '#697d9b80' : '#889bb744';
+            g.lineWidth = k == 0 ? 2 : 1;
+            g.stroke();
+          }
+          g.restore();
+          for (let k = 0; k < 100; k++) {
+            const a = (k * tau) / 100;
+            line(
+              [
+                [x + R * Math.cos(a), y + R * Math.sin(a)],
+                [x + (R - (k % 5 === 0 ? 7 : 3)) * Math.cos(a), y + (R - (k % 5 === 0 ? 7 : 3)) * Math.sin(a)],
+              ],
+              '#adcbeb80',
+              k % 5 ? 1 : 1.6
+            );
+          }
+          txt('Nerve ring · enlarged', 780, 24, 19, ice, 500);
+        }
+        function neuronGroup(sign, p, c) {
+          const mirrored = sign === 1,
+            L = mirrored ? 'B' : 'A',
+            x = 731,
+            y = 202 + sign * 71;
+          const response =
+            Math.sqrt(p) * (freeze ? 1 : 0.24 + 0.76 * sat((tick - 1.34) / 0.23) * sat((2.8 - tick) / 0.48));
+          const nodes = [
+            [0, 0, 14],
+            [50, sign * 38, 8.5],
+            [72, -sign * 9, 8],
+            [113, sign * 6, 7],
+            [138, -sign * 32, 6],
+            [20, -sign * 33, 5],
+            [103, sign * 34, 5.5],
+          ];
+          const edges = [
+            [0, 1],
+            [0, 2],
+            [0, 5],
+            [1, 6],
+            [2, 3],
+            [2, 4],
+            [3, 4],
+            [6, 3],
+          ];
+          g.save();
+          g.beginPath();
+          g.arc(780, 202, 149, 0, tau);
+          g.clip();
+          for (const [a1, a2] of edges) {
+            const pt = nodes[a1],
+              end = nodes[a2],
+              q = a1 === 0 ? 0 : 1;
+            const cur = bez(
+              [x + pt[0], y + pt[1]],
+              [x + pt[0] + 24, y + pt[1] - sign * 16],
+              [x + end[0] - 17, y + end[1] + sign * 11],
+              [x + end[0], y + end[1]]
+            );
+            line(cur, '#536c8e', 2.3);
+            line(cur, inkA(c, response * (0.46 + 0.53 * glowAt(q + 1))), 2.7);
+            if (!freeze) travel(cur, (tick - 1.61 - 0.26 * q) / 0.35, c, p, 3.2);
+          }
+          for (const [i, [dx, dy, r]] of nodes.entries()) {
+            const cx = x + dx,
+              cy = y + dy,
+              amp = glowAt(i === 0 ? 0 : i <= 2 ? 1 : 2);
+            for (let k = 0; k < 6; k++) {
+              const w = (tau * (k + 0.2)) / 6 + 0.5 * i;
+              const dr = r * (1.55 + 0.75 * random());
+              const arm = [
+                [cx, cy],
+                [cx + Math.cos(w + 0.13) * dr * 0.72, cy + Math.sin(w + 0.13) * dr * 0.72],
+                [cx + Math.cos(w) * dr, cy + Math.sin(w) * dr],
+              ];
+              line(arm, '#68809c', 1.15);
+              line(arm, inkA(c, response * (0.45 + amp * 0.55)), 2);
+              disc(...arm[2], 1.4, inkA(c, 0.18 + response * 0.65));
+            }
+            if (p > 0) shine(cx, cy, r * 3.45, c, response * (0.39 + 0.52 * amp));
+            disc(cx, cy, r * (1 + response * 0.15 * amp), '#23334f', '#91a0c0', 1.1);
+            disc(
+              cx,
+              cy,
+              r * (1 + response * 0.15 * amp),
+              inkA(c, response * (0.6 + 0.4 * amp)),
+              inkA(c, response),
+              1.85
+            );
+            disc(cx, cy, r * 0.42, p > 0.0001 ? inkA('#ffffff', 0.52 + response * 0.48) : '#627d97');
+            if (i === 0) {
+              disc(cx, cy, 23.5, null, p > 0.0001 ? inkA(c, 0.45 + response * 0.48) : '#637492', 1.55);
+              if (p > 0.0001 && !freeze) {
+                const q = sat((tick - 1.45) / 1.02);
+                disc(cx, cy, 23 + q * 40, null, inkA(c, (1 - q) * response * 0.92 * sat(q * 6)), 2.2);
+              }
+            }
+          }
+          g.restore();
+          txt(L, x - 40, y - 17, 19, p > 0.00001 ? c : muted, 700);
+        }
+        function chip() {
+          const metal = grad(0, 179, 0, 225, [
+            '#65718d',
+            '#c7d3ee',
+            '#526887',
+            '#283753',
+            '#0b1627',
+            '#8095b6',
+          ]);
+          const edge = grad(0, 105, 0, 299, ['#6878a4', '#253454', '#243352', '#354260', '#101525']);
+          const pin = grad(0, 0, 0, 12, ['#957052', '#ffdfa7', '#856d54']);
+          const plate = grad(182, 92, 494, 274, ['#222b47', '#182139', '#303754', '#151e36']);
+          box(169, 101, 316, 211, 15, '#0a1021', '#35415e', 1.3);
+          for (let k = 0; k < 15; k++) {
+            for (const y of [86, 306])
+              box(
+                184 + 19.8 * k,
+                y,
+                10.2,
+                13,
+                1.8,
+                grad(0, y, 0, y + 13, ['#bd945c', '#f7d299', '#966a47']),
+                '#624930',
+                0.7
+              );
+          }
+          box(165, 97, 324, 210, 12, edge, '#94a6cc', 1.35);
+          box(174, 106, 306, 191, 9, plate, '#111a2d', 3.6);
+          for (let j = 0; j < 4; j++) {
+            g.save();
+            g.translate(j % 2 ? 478 : 176, j > 1 ? 296 : 108);
+            g.scale(j % 2 ? -1 : 1, j > 1 ? -1 : 1);
+            disc(11, 11, 5, '#111c30', '#8c9cc0', 1.15);
+            line(
+              [
+                [8, 14],
+                [14, 8],
+              ],
+              '#8299bd',
+              1
+            );
+            for (let i = 0; i < 5; i++) {
+              const endX = 49 + i * 9;
+              line(
+                [
+                  [25 + i * 10, 2],
+                  [25 + i * 10, 10],
+                  [endX, 26],
+                  [endX + 20, 26],
+                ],
+                '#687ea383',
+                1.1
+              );
+              disc(endX + 20, 26, 2, '#8291ac');
+            }
+            g.restore();
+          }
+          box(35, 178, 64, 48, 7, metal, '#90a7c8');
+          box(30, 179, 12, 46, 5, metal, '#465674');
+          for (let k = 0; k < 6; k++) box(44 + 7 * k, 180, 4, 44, 1, '#0b163375');
+          box(87, 176, 16, 52, 4, metal, '#abbed7');
+          box(103, 188, 17, 28, 2, metal, '#798faa');
+          const laserPower = laser ? 1 : 0;
+          ray(
+            [
+              [120, 202],
+              [207, 202],
+            ],
+            violet,
+            laserPower,
+            0,
+            0.31
+          );
+          shine(120, 202, 34, violet, laserPower * 0.92);
+          disc(120, 202, 5.3, laser ? '#fff3ff' : '#172136');
+          for (const s of [-1, 1]) {
+            const yy = 202 + 51 * s;
+            const arm = bez([207, 202], [239, 202], [242, yy], [278, yy], 30)
+              .concat(bez([278, yy], [313, yy], [341, yy], [370, yy], 26).slice(1))
+              .concat(bez([370, yy], [408, yy], [411, 202], [445, 202], 30).slice(1));
+            ray(arm, violet, laserPower * 0.7, 0.31, 0.61);
+          }
+          for (const x of [207, 445]) {
+            disc(x, 202, 16, '#182544', '#8089a8', 2);
+            disc(x, 202, 11, laser ? '#9060de' : '#374666', '#e3d4fd', 1.25);
+            const s = x === 207 ? 1 : -1;
+            line(
+              [
+                [x - 5 * s, 202],
+                [x, 202],
+                [x + 5 * s, 197],
+              ],
+              ice,
+              1.9
+            );
+            line(
+              [
+                [x, 202],
+                [x + 5 * s, 207],
+              ],
+              ice,
+              1.9
+            );
+          }
+          box(
+            280,
+            132,
+            92,
+            38,
+            7,
+            grad(0, 132, 0, 171, ['#987cce', '#45335e', '#261e40', '#796997']),
+            '#c2b2ea'
+          );
+          for (let z = 0; z < 12; z++)
+            line(
+              [
+                [286 + 7 * z, 135],
+                [286 + 7 * z, 166],
+              ],
+              '#221d3f88',
+              3
+            );
+          box(296, 137, 60, 28, 5, '#19142b');
+          txt(Math.round(deg) + '°', 326, 152, 18, ice, 600);
+          for (const j of [0, 1]) {
+            const pts = [];
+            for (let k = 0; k <= 120; k++) {
+              pts.push([
+                260 + k * 1.1,
+                202 + (laser ? 14 : 0) * Math.sin((k / 120) * tau * 2.4 + j * angle - (freeze ? 0 : t) * 2.7),
+              ]);
+            }
+            if (!j) g.setLineDash([4, 5]);
+            line(pts, j ? (laser ? '#ce9eff' : '#5b6586') : '#c2d2e4', j ? 2.6 : 1.6);
+            g.setLineDash([]);
+          }
+          txt('Laser', 75, 256, 19, muted, 500);
+          txt('MZI switch', 327, 56, 21, ice, 600);
+          txt('Phase shift', 327, 350, 18, muted);
+          line(
+            [
+              [327, 330],
+              [327, 319],
+            ],
+            '#8792b4',
+            1
+          );
+        }
+        function output(s, c, p, f, section) {
+          const y = 202 + 71 * s;
+          const path = bez([462, 202], [502, 202], [495, y], [548, y], 32).concat(
+            bez([548, y], [597, y], [638, y], [713, y], 50).slice(1)
+          );
+          if (section === 0) ray(path, c, p, 0.92, 0.68);
+          if (section === 1) ray(path.slice(0, 50), c, p, 0.92, 0.39);
+          if (section === 2) ray(path.slice(44), c, p, 1.27, 0.33);
+          if (section !== 2) {
+            const ty = y + s * 36,
+              lab = s < 0 ? 'A' : 'B';
+            txt(lab + '  ' + pct(laser ? f : 0), 564, ty, 19, p > 0 ? c : muted, 600);
+          }
+        }
+        if (!compact) {
+          buildWorm();
+          drawInset();
+          chip();
+          output(-1, rgbA, pA, a, 0);
+          output(1, rgbB, pB, 1 - a, 0);
+          neuronGroup(-1, pA, rgbA);
+          neuronGroup(1, pB, rgbB);
+          txt('Virtual neuron groups', 780, 381, 18, muted);
+        } else {
+          g.save();
+          g.beginPath();
+          g.rect(0, 0, 646, 307);
+          g.clip();
+          g.translate(0, -40);
+          chip();
+          output(-1, rgbA, pA, a, 1);
+          output(1, rgbB, pB, 1 - a, 1);
+          g.restore();
+          g.save();
+          g.translate(-566, 319);
+          buildWorm();
+          drawInset();
+          output(-1, rgbA, pA, a, 2);
+          output(1, rgbB, pB, 1 - a, 2);
+          neuronGroup(-1, pA, rgbA);
+          neuronGroup(1, pB, rgbB);
+          txt('Virtual neuron groups', 780, 381, 20, muted);
+          g.restore();
+        }
+        g.restore();
+      }
+    </script>
+    <!-- PART 5 • Controls, default values and demo timing -->
+    <script>
+      'use strict';
+      // EASY EDITS. A value of 5600 keeps each of the four neural demo scenes on
+      // screen for 5.6 seconds. For a slower presentation, try 8000.
+      const NEURON_STEP_MS = 5600;
+      const DEFAULT_READINGS = {
+        length: 0, // extra cm per path, 0 to 10
+        target: 1, // minimum mW at each output, choose 0.5, 1, 2 or 4
+        bits: 1000, // a multiple of 100 between 100 and 5000
+        seconds: 2, // whole seconds from 1 to 10
+      };
+      // The page elements must be present before this script runs.
+
+      const el = (id) => document.getElementById(id);
+      const stage = el('stage'),
+        phase = el('phase'),
+        choices = Array.from(document.querySelectorAll('[data-angle]'));
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const small = window.matchMedia('(max-width:640px)');
+      let degrees = 0,
+        power = true,
+        waveMode = false,
+        moving = !prefersReduced.matches,
+        auto = false,
+        cycleStart = 0,
+        startDegree = 90,
+        frame = 0,
+        prev = 0,
+        lastPaint = 0;
+      let neuralMode = true,
+        pulseTime = 0,
+        lastAutoPart = -1;
+      const neuralScreen = el('nCanvas'),
+        nc = neuralScreen.getContext('2d');
+      const narrowN = window.matchMedia('(max-width:720px)');
+
+      // Resize the drawing to match the desktop or narrow layout.
+      function refreshNeural() {
+        if (!neuralMode) return;
+        const compact = narrowN.matches,
+          w = compact ? 646 : 1200,
+          h = compact ? 728 : 404;
+        const scale = Math.max(1, Math.min(2, (devicePixelRatio * neuralScreen.clientWidth) / w));
+        const width = Math.round(w * scale),
+          height = Math.round(h * scale);
+        if (neuralScreen.width !== width || neuralScreen.height !== height) {
+          neuralScreen.width = width;
+          neuralScreen.height = height;
+        }
+        nc.setTransform(width / w, 0, 0, height / h, 0, 0);
+        nc.clearRect(0, 0, w, h);
+        drawNeural(nc, {
+          time: pulseTime,
+          phase: degrees,
+          laser: power,
+          length: Number(el('length').value),
+          compact,
+          freeze: !moving && prefersReduced.matches,
+        });
+      }
+      function targetSummary() {
+        const m = model(inputs());
+        const status = (v, name) => name + ' · ' + (v > 0 ? opt(v) + ' mW' : 'Dark');
+        el('na').textContent = status(m.a, 'Group A');
+        el('nb').textContent = status(m.b, 'Group B');
+        el('pulse').disabled = !power;
+      }
+      function modeNeurons(show) {
+        neuralMode = show;
+        el('neurons').setAttribute('aria-pressed', String(show));
+        el('neuros').hidden = !show;
+        el('pulse').hidden = !show;
+        if (show) {
+          waveMode = false;
+          labMode = false;
+          el('lab').hidden = true;
+          el('scene').hidden = true;
+          el('motion').hidden = false;
+          for (const key of ['chipView', 'waveView', 'labView']) el(key).setAttribute('aria-pressed', 'false');
+          pulseTime = 0;
+          render();
+        }
+      }
+      el('neurons').onclick = () => {
+        setAuto(false);
+        modeNeurons(true);
+      };
+      el('pulse').onclick = () => {
+        setAuto(false);
+        pulseTime = 0;
+        motion(true);
+        render(true);
+      };
+      window.addEventListener('resize', refreshNeural);
+      function chipSize() {
+        el('chip').setAttribute('viewBox', small.matches ? '26 -8 958 371' : '0 0 1160 350');
+      }
+      chipSize();
+      small.addEventListener('change', chipSize);
+      const play = 'M6 4L20 12L6 20Z',
+        pause = 'M7 5V19M17 5V19';
+      function iconLabel(id, playing, txt) {
+        const button = el(id),
+          shape = button.querySelector('path');
+        shape.setAttribute('d', playing ? pause : play);
+        shape.setAttribute('fill', playing ? 'none' : 'currentColor');
+        shape.setAttribute('stroke-width', playing ? 3 : 1);
+        button.querySelector('span').textContent = txt;
+        button.title = txt;
+        button.setAttribute('aria-label', txt);
+      }
+      function setAuto(value) {
+        auto = value;
+        el('auto').setAttribute('aria-pressed', String(auto));
+        iconLabel('auto', auto, auto ? 'Stop demo' : 'Auto demo');
+        if (auto) {
+          power = true;
+          startDegree = degrees;
+          lastAutoPart = -1;
+          cycleStart = performance.now();
+          if (neuralMode) {
+            degrees = 0;
+            pulseTime = 0;
+            motion(!prefersReduced.matches);
+          }
+        }
+        if (!auto) el('read').textContent = '';
+      }
+      function motion(value) {
+        moving = value;
+        stage.classList.toggle('paused', !moving);
+        iconLabel('motion', moving, moving ? 'Pause motion' : 'Play motion');
+        refreshNeural();
+      }
+      function view(waves) {
+        if (neuralMode) setAuto(false);
+        modeNeurons(false);
+        labMode = false;
+        el('lab').hidden = true;
+        el('scene').hidden = false;
+        el('motion').hidden = false;
+        el('labView').setAttribute('aria-pressed', 'false');
+        waveMode = waves;
+        el('chip').toggleAttribute('hidden', waves);
+        el('laserLabel').hidden = waves;
+        el('waves').hidden = !waves;
+        el('chipView').setAttribute('aria-pressed', String(!waves));
+        el('waveView').setAttribute('aria-pressed', String(waves));
+        render();
+      }
+
+      // Change these sentences to edit the explanation shown below the controls.
+      function describe(d) {
+        if (neuralMode) {
+          if (!power) return ['Laser off.', 'Both virtual groups are at rest.'];
+          if (d === 0) return ['Group A only.', 'Follow the cyan pulse into the enlarged nerve ring.'];
+          if (d === 180) return ['Group B only.', 'The switch sends light to the orange group.'];
+          if (d === 90) return ['Both groups.', 'Each receives half the light reaching the outputs.'];
+          return [
+            d < 90 ? 'More light reaches A.' : 'More light reaches B.',
+            'The two brightness levels follow the simulated optical power.',
+          ];
+        }
+        if (!power) return ['Laser off.', 'Both outputs are dark. Turn on the laser to try the switch.'];
+        if (d === 0) return ['A receives all surviving light.', 'The waves line up at A and cancel at B.'];
+        if (d === 180)
+          return ['B receives all surviving light.', 'The waves cancel at A and reinforce each other at B.'];
+        if (d === 90)
+          return [
+            'Equal split.',
+            'Each output gets half the remaining light. Try moving the slider to either end.',
+          ];
+        if (d < 90) return ['A is brighter.', 'The waves reinforce each other more at A than at B.'];
+        return ['B is brighter.', 'The waves reinforce each other more at B than at A.'];
+      }
+
+      // Update every view from the current phase, power and input settings.
+      function render(announce = false) {
+        targetSummary();
+        renderLab();
+        const d = degrees;
+        const [a, b] = fractions(d, power);
+        const ra = Math.round(a * 10) / 10,
+          rb = Math.round(b * 10) / 10;
+        const aa = power && a > 0 && a < 0.05 ? '<0.1%' : power && b > 0 && b < 0.05 ? '>99.9%' : ra + '%';
+        const bb = power && b > 0 && b < 0.05 ? '<0.1%' : power && a > 0 && a < 0.05 ? '>99.9%' : rb + '%';
+        el('a').textContent = aa;
+        el('b').textContent = bb;
+        el('a').classList.toggle('long', aa.length > 4);
+        el('b').classList.toggle('long', bb.length > 4);
+        el('ma').style.width = a + '%';
+        el('mb').style.width = b + '%';
+        for (const [port, p] of [
+          ['A', a],
+          ['B', b],
+        ]) {
+          const glow = Math.pow((p / 100) * transmission(Number(el('length').value)), 0.6);
+          el('ray' + port).style.opacity = glow;
+
+          el('socket' + port).style.color =
+            p < 0.0001
+              ? '#323552'
+              : 'color-mix(in srgb, var(--' + port.toLowerCase() + ') ' + glow * 100 + '%, #262239)';
+        }
+        el('phase').value = d;
+        el('degree').textContent = fmt(d, 2) + '°';
+        el('chipDegree').textContent = Math.round(d) + '°';
+        el('offset').textContent = fmt(d, 2) + '° apart';
+        phase.style.setProperty('--percent', (d / 180) * 100 + '%');
+        phase.setAttribute(
+          'aria-valuetext',
+          d + (d === 1 ? ' degree. Output A ' : ' degrees. Output A ') + aa + ', output B ' + bb
+        );
+        choices.forEach((btn) =>
+          btn.setAttribute('aria-pressed', String(power && Number(btn.dataset.angle) === d))
+        );
+        el('laser').setAttribute('aria-checked', String(power));
+        el('laserState').textContent = power ? 'On' : 'Off';
+        el('laserLabel').textContent = power ? 'Laser' : 'Laser off';
+        stage.classList.toggle('off', !power);
+        const [title, body] = describe(d);
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        el('insight').replaceChildren(
+          strong,
+          ' ' + body + (Number(el('length').value) && power ? ' Percentages show shares after loss.' : '')
+        );
+        if (announce)
+          el('read').textContent = auto
+            ? 'Automatic demo running.'
+            : power
+              ? 'Phase ' + d + (d === 1 ? ' degree. A ' : ' degrees. A ') + aa + '. B ' + bb + '.'
+              : 'Laser off.';
+        paint();
+      }
+      function setAngle(d) {
+        setAuto(false);
+        degrees = Number(d);
+        if (neuralMode) pulseTime = 0;
+        render(true);
+      }
+      function curve(x, y, width, height, n, cycles, delay) {
+        const dy = power ? height : 0;
+        let path = '';
+        for (let k = 0; k <= n; k++) {
+          const px = x + (width * k) / n;
+          const py = y - dy * Math.sin((2 * Math.PI * cycles * k) / n - frame + delay);
+          path += (k ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+        }
+        return path;
+      }
+      function paint() {
+        if (neuralMode) {
+          refreshNeural();
+          return;
+        }
+        if (labMode) return;
+        const offset = (degrees * Math.PI) / 180;
+        if (waveMode) {
+          el('refWave').setAttribute('d', curve(0, 100, 800, 75, 300, 3, 0));
+          el('shiftWave').setAttribute('d', curve(0, 100, 800, 75, 300, 3, offset));
+        } else {
+          el('smallRef').setAttribute('d', curve(452, 170, 174, 15, 100, 3, 0));
+          el('smallShift').setAttribute('d', curve(452, 170, 174, 15, 100, 3, offset));
+        }
+      }
+
+      // The chip and wave views sweep smoothly between phase settings.
+      function demoAngle(elapsed) {
+        const order = [0, 90, 180, 90];
+        const i = Math.floor(elapsed / 3800);
+        const from = i === 0 ? startDegree : order[(i - 1) % 4],
+          to = order[i % 4];
+        const t = Math.min(1, (elapsed % 3800) / 1450);
+        const mix = prefersReduced.matches ? 1 : (1 - Math.cos(t * Math.PI)) * 0.5;
+        return Math.round(from + (to - from) * mix);
+      }
+
+      // The Neurons demo cycles through A, B, equal split and laser off.
+      function tick(t) {
+        let redraw = false;
+        if (neuralMode && moving && power) pulseTime += Math.min(100, Math.max(0, t - prev)) * 0.001;
+        if (auto && neuralMode) {
+          const part = Math.floor(Math.max(0, t - cycleStart) / NEURON_STEP_MS) % 4;
+          if (part !== lastAutoPart) {
+            lastAutoPart = part;
+            power = part !== 3;
+            degrees = [0, 180, 90, 90][part];
+            pulseTime = 0;
+            redraw = true;
+          }
+        } else if (auto) {
+          const target = demoAngle(Math.max(0, t - cycleStart));
+          if (degrees !== target) {
+            degrees = target;
+            redraw = true;
+          }
+        }
+        if (moving && power) frame = (frame + Math.min(100, t - prev) * 0.00175) % (2 * Math.PI);
+        prev = t;
+        if (redraw) {
+          render();
+          lastPaint = t;
+        } else if (moving && power && t - lastPaint > 32) {
+          paint();
+          lastPaint = t;
+        }
+        requestAnimationFrame(tick);
+      }
+      phase.addEventListener('input', () => setAngle(phase.value));
+      phase.addEventListener('pointerdown', () => {
+        if (auto) setAuto(false);
+      });
+      choices.forEach((btn) =>
+        btn.addEventListener('click', () => {
+          power = true;
+          setAngle(btn.dataset.angle);
+        })
+      );
+      el('auto').onclick = () => {
+        setAuto(!auto);
+        render(true);
+      };
+      el('motion').onclick = () => {
+        if (auto) setAuto(false);
+        motion(!moving);
+      };
+      el('laser').onclick = () => {
+        setAuto(false);
+        power = !power;
+        pulseTime = 0;
+        render(true);
+      };
+      el('chipView').onclick = () => view(false);
+      el('waveView').onclick = () => view(true);
+      el('reset').onclick = () => {
+        setDefaults();
+        setAuto(false);
+        power = true;
+        frame = 0;
+        degrees = 0;
+        modeNeurons(true);
+        motion(!prefersReduced.matches);
+        render(true);
+      };
+      el('help').onclick = () => {
+        if (auto) setAuto(false);
+        el('guide').showModal();
+        el('guide').scrollTop = 0;
+      };
+      el('close').onclick = () => el('guide').close();
+      el('try').onclick = () => {
+        el('guide').close();
+        power = true;
+        modeNeurons(true);
+        setAngle(0);
+        phase.focus();
+      };
+      el('guide').addEventListener('click', (event) => {
+        const b = el('guide').getBoundingClientRect();
+        if (
+          event.target === el('guide') &&
+          (event.clientX < b.left ||
+            event.clientX > b.right ||
+            event.clientY < b.top ||
+            event.clientY > b.bottom)
+        )
+          el('guide').close();
+      });
+      function fullLabel() {
+        const on = !!document.fullscreenElement;
+        el('full').title = on ? 'Exit full screen' : 'Full screen';
+        el('full').setAttribute('aria-label', el('full').title);
+        el('full')
+          .querySelector('path')
+          .setAttribute(
+            'd',
+            on ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'
+          );
+      }
+      if (!document.fullscreenEnabled) el('full').hidden = true;
+      el('full').onclick = async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          el('full').hidden = true;
+        }
+      };
+      document.addEventListener('fullscreenchange', fullLabel);
+      prefersReduced.addEventListener('change', () => motion(!prefersReduced.matches));
+      let labMode = false;
+      const sliderIds = ['volts', 'bits', 'seconds', 'length'];
+
+      // Collect numeric settings for model.js and each saved experiment.
+      function inputs() {
+        return {
+          phase: degrees,
+          on: power,
+          lengthCm: Number(el('length').value),
+          minimum: Number(el('target').value),
+          bits: Number(el('bits').value),
+          seconds: Number(el('seconds').value),
+        };
+      }
+      const fmt = (n, d = 2) => String(Number(n.toFixed(d)));
+      const opt = (n) => (n > 0 && n < 0.0005 ? '<0.001' : fmt(n, 3));
+
+      // Display heat, temperature, message rate, loss and the weaker port limit.
+      function renderLab() {
+        const x = inputs(),
+          v = model(x);
+        el('volts').value = v.voltage.toFixed(2);
+        for (const key of sliderIds) {
+          const control = el(key);
+          control.style.setProperty(
+            '--percent',
+            (100 * (Number(control.value) - Number(control.min))) /
+              (Number(control.max) - Number(control.min)) +
+              '%'
+          );
+        }
+        const show = (id, value) => {
+          if (el(id).textContent !== value) el(id).textContent = value;
+        };
+        show('heat', fmt(v.heat) + ' mW');
+        show('temp', fmt(v.temp, 1) + ' °C estimated at the heater');
+        el('hotma').style.width = v.heat * 5 + '%';
+        show('vValue', v.voltage.toFixed(2) + ' V');
+        show('energy', fmt(v.heat * 10) + ' mJ of heat in 10 s at this setting.');
+        show('rate', fmt(v.rate, 1) + ' bit/s');
+        show('bitsValue', x.bits + ' bits');
+        show('secondsValue', x.seconds + ' s');
+        show('division', x.bits + ' bits ÷ ' + x.seconds + ' s = ' + fmt(v.rate, 1) + ' bit/s');
+        show('leftPower', fmt(v.total) + ' mW');
+        show('leftA', 'A  ' + opt(v.a) + ' mW');
+        show('leftB', 'B  ' + opt(v.b) + ' mW');
+        el('armA').style.width = 10 * v.a + '%';
+        el('armB').style.width = 10 * v.b + '%';
+        show('lengthValue', x.lengthCm + ' cm');
+        show(
+          'lost',
+          x.on
+            ? fmt(v.loss) + ' mW lost out of 10 mW (' + fmt(10 * v.loss, 1) + '%).'
+            : 'Laser off. No optical input.'
+        );
+        const check = lengthCheck(x);
+        el('lengthResult').dataset.ok = check.ok ? 'yes' : 'no';
+        show(
+          'lengthResult',
+          !x.on
+            ? 'Turn the laser on to check the target.'
+            : !check.possible
+              ? 'Below target even at 0 cm. Try 50 / 50.'
+              : (check.ok ? 'Both meet the target. ' : 'Below target. ') +
+                'Max extra length per path is ' +
+                check.max.toFixed(1) +
+                ' cm in 0.1 cm steps.'
+        );
+        show('mwa', opt(v.a) + ' mW');
+        show('mwb', opt(v.b) + ' mW');
+      }
+      function readings() {
+        if (neuralMode) setAuto(false);
+        modeNeurons(false);
+        labMode = true;
+        el('scene').hidden = true;
+        el('lab').hidden = false;
+        el('motion').hidden = true;
+        el('labView').setAttribute('aria-pressed', 'true');
+        for (const key of ['chipView', 'waveView']) el(key).setAttribute('aria-pressed', 'false');
+        render();
+      }
+      el('labView').onclick = readings;
+      el('volts').oninput = () => setAngle(phaseFromVoltage(Number(el('volts').value)));
+      for (const name of ['length', 'bits', 'seconds', 'target'])
+        el(name).oninput = () => {
+          setAuto(false);
+          render();
+        };
+      function setDefaults() {
+        for (const [id, value] of Object.entries(DEFAULT_READINGS)) el(id).value = value;
+      }
+      function restore(data) {
+        setAuto(false);
+        degrees = data.phase;
+        power = data.on;
+        el('length').value = data.lengthCm;
+        el('target').value = data.minimum;
+        el('bits').value = data.bits;
+        el('seconds').value = data.seconds;
+        el('logDialog').close();
+        readings();
+        render(true);
+        message('Experiment loaded.');
+      }
+      // Load the same settings on first visit and when Reset is clicked.
+      setDefaults();
+      motion(moving);
+      render();
+      requestAnimationFrame(tick);
+    </script>
+    <!-- PART 6 • Saved runs, CSV and optional Firebase -->
+    <script>
+      'use strict';
+      // This script runs after app.js, which defines el(), inputs() and the controls.
+      // Every Save run first tries browser storage. Only a connected Firebase
+      // session also sends a copy to the teacher's database.
+      const cacheKey = 'photon-lab:neural-demo:v1';
+      let localRuns = [],
+        remoteRuns = [],
+        remoteMode = false,
+        session = null,
+        busy = false,
+        saving = false,
+        volatile = false;
+      // Keep these limits in sync with the controls and the Firebase rule template.
+      function valid(r) {
+        return (
+          r &&
+          typeof r.on === 'boolean' &&
+          Number.isFinite(r.at) &&
+          r.at > 0 &&
+          r.at < 9e12 &&
+          Number.isFinite(r.phase) &&
+          r.phase >= 0 &&
+          r.phase <= 180 &&
+          Number.isFinite(r.lengthCm) &&
+          r.lengthCm >= 0 &&
+          r.lengthCm <= 10 &&
+          [0.5, 1, 2, 4].includes(r.minimum) &&
+          Number.isInteger(r.bits) &&
+          r.bits >= 100 &&
+          r.bits <= 5000 &&
+          r.bits % 100 === 0 &&
+          Number.isInteger(r.seconds) &&
+          r.seconds >= 1 &&
+          r.seconds <= 10
+        );
+      }
+      try {
+        const rows = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+        if (Array.isArray(rows)) localRuns = rows.filter(valid).slice(0, 20);
+      } catch {}
+      let messageTimer;
+      function message(str) {
+        el('toast').textContent = str;
+        clearTimeout(messageTimer);
+        messageTimer = setTimeout(() => {
+          el('toast').textContent = '';
+        }, 6500);
+      }
+      function logView() {
+        el('pickRemote').setAttribute('aria-pressed', String(remoteMode));
+        el('pickLocal').setAttribute('aria-pressed', String(!remoteMode));
+        el('logHint').textContent = remoteMode
+          ? 'Latest 20 cloud saves for this account. New saves appear here automatically.'
+          : volatile
+            ? 'This session only. Download the CSV before closing.'
+            : 'The latest 20 experiments saved on this device.';
+        const records = remoteMode ? remoteRuns : localRuns;
+        el('csv').disabled = records.length === 0;
+        const list = el('logList');
+        list.replaceChildren();
+        if (!records.length) {
+          list.textContent = remoteMode
+            ? 'No cloud experiments yet.'
+            : 'Select Save run to record your first experiment.';
+          return;
+        }
+        for (const row of records) {
+          const div = document.createElement('div'),
+            body = document.createElement('div'),
+            stamp = document.createElement('small'),
+            desc = document.createElement('small'),
+            btn = document.createElement('button');
+          const m = model(row);
+          div.className = 'logItem';
+          body.textContent =
+            fmt(row.phase) + '° · ' + fmt(m.heat) + ' mW heater · ' + fmt(m.rate, 1) + ' bit/s';
+          stamp.textContent = new Date(row.at).toLocaleString();
+          desc.textContent =
+            'A ' +
+            opt(m.a) +
+            ' mW · B ' +
+            opt(m.b) +
+            ' mW · ' +
+            row.lengthCm +
+            ' cm extra · ' +
+            row.minimum +
+            ' mW target';
+          body.prepend(stamp);
+          body.append(desc);
+          btn.className = 'border';
+          btn.textContent = 'Load';
+          btn.onclick = () => restore(row);
+          div.append(body, btn);
+          list.append(div);
+        }
+      }
+      function openLog() {
+        setAuto(false);
+        remoteMode = !!(session && session.ready);
+        logView();
+        el('logDialog').showModal();
+      }
+      el('history').onclick = openLog;
+      el('pickLocal').onclick = () => {
+        remoteMode = false;
+        logView();
+      };
+      el('pickRemote').onclick = () => {
+        if (!session?.ready) {
+          el('logDialog').close();
+          openCloud();
+          return;
+        }
+        remoteMode = true;
+        logView();
+      };
+      el('closeLog').onclick = () => el('logDialog').close();
+      // Export the selected list as a spreadsheet-friendly CSV file.
+      el('csv').onclick = () => {
+        const rows = remoteMode ? remoteRuns : localRuns;
+        const lines = [
+          'time_utc,laser_on,phase_deg,voltage_V,heater_mW,estimated_temperature_C,heat_in_10s_mJ,bits,time_s,example_bit_rate_bps,extra_cm_per_path,min_per_port_mW,A_mW,B_mW,loss_mW',
+        ];
+        for (const r of rows) {
+          const m = model(r);
+          lines.push(
+            [
+              new Date(r.at).toISOString(),
+              r.on,
+              r.phase,
+              fmt(m.voltage, 4),
+              fmt(m.heat, 4),
+              fmt(m.temp, 4),
+              fmt(m.heat * 10, 4),
+              r.bits,
+              r.seconds,
+              fmt(m.rate, 4),
+              r.lengthCm,
+              r.minimum,
+              fmt(m.a, 6),
+              fmt(m.b, 6),
+              fmt(m.loss, 6),
+            ].join(',')
+          );
+        }
+        const link = document.createElement('a');
+        link.download = 'PhotonLab-readings.csv';
+        link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      };
+      el('save').onclick = async () => {
+        if (saving) return;
+        setAuto(false);
+        const row = { ...inputs(), at: Date.now() },
+          values = model(row);
+        for (const k of ['heat', 'temp', 'rate', 'a', 'b', 'loss', 'voltage'])
+          row[k] = Number(values[k].toFixed(6));
+        if (!valid(row)) return;
+        localRuns = [row, ...localRuns].slice(0, 20);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(localRuns));
+          volatile = false;
+        } catch {
+          volatile = true;
+        }
+        const localNote = volatile ? 'Kept in this tab.' : 'Saved on this device.';
+        const c = session;
+        if (!c || !c.ready || !c.online) {
+          message(localNote + (c ? ' Cloud unavailable.' : ''));
+          return;
+        }
+        saving = true;
+        el('save').disabled = true;
+        message('Saving to Firebase…');
+        let timeout;
+        try {
+          const confirmation = c.api.set(c.api.push(c.path), { ...row, at: c.api.serverTimestamp() });
+          await Promise.race([
+            confirmation,
+            new Promise((_, reject) => {
+              timeout = setTimeout(() => reject(new Error('unconfirmed')), 12000);
+            }),
+          ]);
+          message('Saved to Firebase and ' + (volatile ? 'this tab.' : 'this device.'));
+        } catch (error) {
+          message(
+            localNote +
+              (error.message === 'unconfirmed'
+                ? ' Cloud save unconfirmed. Check Saved runs.'
+                : ' Cloud write failed. Check rules.')
+          );
+        } finally {
+          clearTimeout(timeout);
+          saving = false;
+          el('save').disabled = false;
+        }
+      };
+
+      // The offline model never needs the Firebase SDK. Load it only on explicit connection.
+      function parseWebConfig(source) {
+        if (/private_key|privateKey|BEGIN PRIVATE|service_account/i.test(source)) throw Error('private');
+        const out = {};
+        for (const key of ['projectId', 'apiKey', 'databaseURL', 'appId']) {
+          const re = new RegExp(
+            '(?:^|[,{\\s])["\x27]?' + key + '["\x27]?\\s*:\\s*["\x27]([^"\x27\\s]+)["\x27]',
+            'm'
+          );
+          const m = re.exec(source);
+          if (m) out[key] = m[1];
+        }
+        if (
+          !out.projectId ||
+          !/^[a-z][a-z0-9-]{3,60}$/.test(out.projectId) ||
+          !out.apiKey ||
+          !/^AIza[\w-]{25,60}$/.test(out.apiKey)
+        )
+          throw Error('config');
+        if (
+          !out.databaseURL ||
+          !/^https:\/\/[a-z0-9-]+(?:\.firebaseio\.com|\.[a-z0-9-]+\.firebasedatabase\.app)\/?$/i.test(
+            out.databaseURL
+          )
+        )
+          throw Error('url');
+        out.authDomain = out.projectId + '.firebaseapp.com';
+        return out;
+      }
+      const cloudMsg = (s) => {
+        el('fbText').textContent = s;
+      };
+      function cloudStatus() {
+        const c = session;
+        el('cloudState').textContent = c
+          ? c.ready && c.online
+            ? 'Firebase live'
+            : 'Cloud offline'
+          : busy
+            ? 'Connecting…'
+            : 'Firebase setup';
+        el('login').hidden = !!c;
+        el('disconnect').hidden = !c;
+        el('connect').disabled = busy;
+        if (c) cloudMsg((c.online && c.ready ? 'Connected to ' : 'Waiting for ') + c.project + '.');
+      }
+      let triedHosting = false;
+      async function openCloud() {
+        setAuto(false);
+        cloudStatus();
+        if (!session && !busy) cloudMsg('Local mode. No cloud connection.');
+        el('fbDialog').showModal();
+        if (
+          !triedHosting &&
+          !session &&
+          !el('configInput').value &&
+          /\.(web\.app|firebaseapp\.com)$/.test(location.hostname)
+        ) {
+          triedHosting = true;
+          try {
+            const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
+            if (!res.ok) return;
+            const src = JSON.stringify(await res.json());
+            const cfg = parseWebConfig(src);
+            if (!el('configInput').value && !busy && !session) {
+              el('configInput').value = src;
+              cloudMsg('Using hosting project ' + cfg.projectId + '. Sign in to sync.');
+            }
+          } catch {}
+        }
+      }
+      el('firebase').onclick = openCloud;
+      el('closeCloud').onclick = () => el('fbDialog').close();
+      el('fbDialog').addEventListener('close', () => {
+        el('password').value = '';
+      });
+      async function release(c) {
+        if (!c) return;
+        for (const off of c.off) off();
+        if (c.auth)
+          try {
+            await c.authApi.signOut(c.auth);
+          } catch {}
+        if (c.app)
+          try {
+            await c.core.deleteApp(c.app);
+          } catch {}
+      }
+      el('disconnect').onclick = async () => {
+        const c = session;
+        session = null;
+        remoteMode = false;
+        remoteRuns = [];
+        el('email').value = '';
+        el('password').value = '';
+        el('logList').replaceChildren();
+        cloudStatus();
+        cloudMsg('Disconnected. Your local runs are still on this device.');
+        await release(c);
+      };
+      function fbError(e) {
+        const code = (e.code || e.message || '').toLowerCase();
+        if (code === 'private')
+          return 'Remove the private key. Only a Firebase web app configuration is accepted.';
+        if (code === 'config')
+          return 'Copy the web app configuration from Firebase Project settings, including projectId and apiKey.';
+        if (code === 'url')
+          return 'The web configuration needs a valid Realtime Database URL. Create the database and copy the updated configuration.';
+        if (code.includes('permission')) return 'Read denied. Check the database rules and the demo user UID.';
+        if (code.includes('auth/operation-not-allowed'))
+          return 'Enable Email/Password authentication for the Firebase project.';
+        if (code.includes('auth/') && !code.includes('network'))
+          return 'Sign-in failed. Check the demo account, project settings and Email/Password provider.';
+        return 'Could not reach Firebase. Check the connection and database URL. Local mode still works.';
+      }
+      function deadline(task, ms) {
+        let timer;
+        return Promise.race([
+          task,
+          new Promise((_, fail) => {
+            timer = setTimeout(() => fail(Error('timeout')), ms);
+          }),
+        ]).finally(() => clearTimeout(timer));
+      }
+      el('login').onsubmit = async (event) => {
+        event.preventDefault();
+        if (session || busy) return;
+        const email = el('email').value.trim(),
+          password = el('password').value;
+        el('password').value = '';
+        busy = true;
+        cloudStatus();
+        cloudMsg('Verifying Firebase sign-in and read access…');
+        let c = { off: [], ready: false, online: false };
+        try {
+          const config = parseWebConfig(el('configInput').value);
+          c.project = config.projectId;
+          const cdn = 'https://www.gstatic.com/firebasejs/11.10.0/';
+          const [core, authApi, api] = await deadline(
+            Promise.all([
+              import(cdn + 'firebase-app.js'),
+              import(cdn + 'firebase-auth.js'),
+              import(cdn + 'firebase-database.js'),
+            ]),
+            15000
+          );
+          Object.assign(c, { core, authApi, api });
+          c.app = core.initializeApp(config, 'photon-' + Date.now());
+          c.auth = authApi.initializeAuth(c.app, { persistence: authApi.inMemoryPersistence });
+          const authResult = await deadline(
+            authApi.signInWithEmailAndPassword(c.auth, email, password),
+            18000
+          );
+          const db = api.getDatabase(c.app);
+          c.path = api.ref(db, 'photonLab/' + authResult.user.uid + '/runs');
+          const query = api.query(c.path, api.orderByKey(), api.limitToLast(20));
+          await deadline(
+            new Promise((ok, fail) => {
+              const ready = () => {
+                if (c.online && c.ready) ok();
+              };
+              c.off.push(
+                api.onValue(api.ref(db, '.info/connected'), (s) => {
+                  c.online = s.val() === true;
+                  ready();
+                  if (session === c) cloudStatus();
+                })
+              );
+              c.off.push(
+                api.onValue(
+                  query,
+                  (s) => {
+                    const rows = [];
+                    s.forEach((child) => {
+                      const v = child.val();
+                      if (valid(v)) rows.unshift(v);
+                    });
+                    c.rows = rows;
+                    c.ready = true;
+                    ready();
+                    if (session === c) {
+                      remoteRuns = rows;
+                      if (el('logDialog').open && remoteMode) logView();
+                      cloudStatus();
+                    }
+                  },
+                  (err) => {
+                    if (session !== c) {
+                      fail(err);
+                      return;
+                    }
+                    session = null;
+                    remoteRuns = [];
+                    remoteMode = false;
+                    logView();
+                    cloudStatus();
+                    cloudMsg(fbError(err));
+                    message('Cloud access stopped. Runs will save locally.');
+                    release(c);
+                  }
+                )
+              );
+            }),
+            16000
+          );
+          session = c;
+          remoteRuns = c.rows;
+          message('Connected. Save run will sync new readings.');
+        } catch (err) {
+          await release(c);
+          cloudMsg(fbError(err));
+          if (!el('fbDialog').open) message('Firebase unavailable. Check setup.');
+        } finally {
+          busy = false;
+          cloudStatus();
+        }
+      };
+    </script>
+  </body>
+</html>
