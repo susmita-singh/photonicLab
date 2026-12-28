@@ -1599,6 +1599,79 @@
           font-size: 0.79rem;
         }
       }
+      /* The signal controls and the copper heater use separate colours and units. */
+      .brain {
+       display:grid; grid-template-columns:auto 1fr 1fr minmax(198px,1fr); gap:clamp(16px,2.1vw,36px);
+       margin:14px 22px 3px; padding:11px 17px; align-items:center; background:rgba(13,17,33,.85);
+       border:1px solid #363953; border-radius:13px;
+      }
+      #controller{display:flex;align-items:center;gap:3px;border-radius:10px;background:#090c17;border:1px solid #2c3249;padding:3px;}
+      #controller button{min-height:36px;font-size:.89rem;padding:6px 10px;color:#bcc1d7;border-radius:7px;gap:6px;}
+      #controller button[aria-pressed=true]{background:#233d41;color:#9df2dc;border-color:#36625e}
+      #controller #manualMode[aria-pressed=true]{background:#35294e;color:#e4ceff;border-color:#594581}
+      #controller svg{width:19px;height:19px}
+      .sense{display:grid;grid-template-columns:1fr auto;align-items:center;color:var(--cue);font-size:.91rem;font-weight:600;}
+      .cue-a{--cue:var(--a)}
+      .cue-b{--cue:var(--b)}
+      .sense output{font-variant-numeric:tabular-nums}
+      .sense input[type=range]{appearance:none;grid-column:1/-1;height:22px;width:100%;cursor:pointer;margin:0;padding:0;background:transparent;accent-color:var(--cue)}
+      .sense input::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--cue) var(--strength),#373953 var(--strength));border-radius:10px}
+      .sense input::-webkit-slider-thumb{appearance:none;margin-top:-5px;background:var(--cue);height:15px;width:15px;border:2px solid #ddf3ff;border-radius:50%;box-shadow:0 0 0 4px #c8def411}
+      .sense input::-moz-range-track{height:5px;background:linear-gradient(to right,var(--cue) var(--strength),#373953 var(--strength));border-radius:10px}
+      .sense input::-moz-range-thumb{background:var(--cue);height:13px;width:13px;border:2px solid #ddf3ff;border-radius:50%}
+      #verdict{padding-left:clamp(12px,1.6vw,26px);border-left:1px solid #39415b;display:flex;flex-direction:column;justify-content:center;gap:1px;}
+      #routeTitle{font-weight:650;line-height:1.3;font-size:1rem;color:#9df2dc}
+      #routeReason{color:#cad1e5;font-size:.878rem;line-height:1.3}
+      #routeTitle[data-result="Group A"]{color:var(--a)}
+      #routeTitle[data-result="Group B"]{color:var(--b)}
+      #routeTitle[data-result="Manual"]{color:#d3bdff}
+      .tuning{display:flex;align-items:center;gap:18px;border-top:1px solid #433746;padding:12px clamp(19px,2.6vw,42px);background:linear-gradient(100deg,#261c25,#1b1926 50%,#211c26);font-variant-numeric:tabular-nums}
+      .thermalName,.heatStats{display:flex;align-items:center;gap:12px}
+      .thermalName{color:#ffca98;font-weight:600;white-space:nowrap}
+      .thermalName svg{width:42px;height:24px;color:#ffab69;stroke-width:2}
+      #heaterControl{flex:1;min-width:110px;--lav:#ffba7d;--purple:#ff9950;}
+      #heaterControl::-webkit-slider-runnable-track{background:linear-gradient(to right,#f7a76a var(--percent), #52414b var(--percent));}
+      #heaterControl::-webkit-slider-thumb{background:#ffb775;border-color:#ffe6cc;box-shadow:0 0 0 5px #ff9a4917;}
+      #liveVolts{font-weight:600;font-size:1rem;color:#ffd8b1;min-width:57px;text-align:right}
+      .heatStats{font-size:.915rem;color:#cdbfcd;gap:1.7vw;white-space:nowrap}
+      .heatStats b{font-weight:600;color:#ffe0bf;margin-left:5px}
+      .heatStats span:first-child{min-width:121px}
+      .heatStats span:nth-child(2){min-width:128px}
+      .controls{padding-block:17px}
+      .control{gap:9px}
+      .line{margin-bottom:17px}
+      main{padding-top:22px}
+      #nCanvas{margin-top:0}
+      #neuroSummary{padding-bottom:11px}
+      @media(min-width:1000px) and (max-height:840px){
+       .row{min-height:50px} main{padding-top:13px} .line{margin-bottom:12px} .line p{margin-top:3px;font-size:.95rem} h1{font-size:clamp(1.85rem,2.6vw,2.3rem)}
+       #neuros{max-width:124vh} .eyeline{padding-top:11px}
+       .brain{margin-top:8px;padding-block:6px} .controls{padding-block:12px}
+       .tuning{padding-block:8px} .control{gap:6px}
+      }
+      @media(max-width:1030px){
+       .brain{margin-inline:14px;padding-inline:12px;gap:14px;grid-template-columns:auto 1fr 1fr 168px}
+       .heatStats{gap:13px} .tuning{gap:12px} .heatStats span{min-width:0!important}
+       #controller button{padding-inline:7px}
+      }
+      @media(max-width:835px){
+       .brain{grid-template-columns:1fr 1fr;gap:10px 20px;margin:12px 14px 5px}
+       #controller{justify-self:start} #verdict{grid-row:1;grid-column:2} .sense{grid-row:2}
+       .tuning{display:grid;grid-template-columns:auto 1fr auto;padding:9px 18px;gap:4px 12px}
+       .heatStats{grid-column:1/-1;justify-content:space-between}
+       #heaterControl{min-width:60px} .thermalName svg{width:31px}
+       .controls{padding-block:15px}
+      }
+      @media(max-width:560px){
+       .brain{margin:4px 9px 7px;padding:9px 12px;gap:8px 17px}
+       #controller{grid-column:1/-1;justify-self:stretch}
+       #controller button{flex:auto;min-height:34px}
+       #verdict{grid-column:1/-1;grid-row:3;padding:6px 0 0;border-top:1px solid #363951;border-left:0;flex-direction:row;flex-wrap:wrap;gap:3px 9px;align-items:center}
+       #routeReason{font-size:.84rem}#routeTitle{font-size:.9rem}
+       .thermalName{gap:5px;font-size:.9rem}.thermalName svg{display:none}
+       .tuning{padding:10px 13px;gap:5px 10px}.heatStats{font-size:.85rem}
+       #liveVolts{font-size:.91rem;min-width:auto}.hintWide{display:none}
+      }
     </style>
   </head>
   <body>
@@ -1633,9 +1706,7 @@
         <div class="titlebox">
           <h1><i>C. elegans</i> neural stimulation</h1>
           <p>
-            Route light to A, B or both.<span class="hintWide">
-              The glow shows a virtual response, not a measured biological result.</span
-            >
+            Change the sensory signals and watch the virtual worm route the light.<span class="hintWide"> Classroom model.</span>
           </p>
         </div>
         <div class="tools">
@@ -1693,20 +1764,42 @@
               </button>
             </div>
           </div>
+          <section class="brain" aria-label="Light routing controller">
+            <div id="controller" role="group" aria-label="Who controls the light">
+              <button type="button" id="wormMode" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c1-6 8-13 12-9 4 5-13 10-7 15 5 4 11-4 13-9"/><circle cx="3" cy="14" r="1.8"/></svg>
+                Worm decides
+              </button>
+              <button type="button" id="manualMode" aria-pressed="false">Manual</button>
+            </div>
+            <div class="sense cue-a">
+              <label for="senseA">Signal A</label><output id="valA" for="senseA">75</output>
+              <input type="range" id="senseA" min="0" max="100" step="5" value="75" aria-describedby="signalMeaning"/>
+            </div>
+            <div class="sense cue-b">
+              <label for="senseB">Signal B</label><output id="valB" for="senseB">25</output>
+              <input type="range" id="senseB" min="0" max="100" step="5" value="25" aria-describedby="signalMeaning"/>
+            </div>
+            <div id="verdict" aria-live="polite" aria-atomic="true">
+              <strong id="routeTitle">Group A</strong>
+              <span id="routeReason">Signal A is stronger.</span>
+            </div>
+            <span id="signalMeaning" hidden>Simulated sensor score from 0 to 100. The higher score wins. Equal nonzero scores split the light. Moving a signal turns on Worm decides.</span>
+          </section>
           <div id="neuros">
             <canvas
               id="nCanvas"
               width="1200"
               height="404"
               role="img"
-              aria-label="Illustration of an MZI sending light to two virtual targets A and B in an enlarged view of the nerve ring of C. elegans."
+              aria-label="The virtual worm compares two sensory signals. A dashed control line leads to the copper rings on the MZI chip. Light reaches virtual neuron groups A and B."
               >The optical switch directs light to one of two virtual groups or splits it
               equally.</canvas
             >
             <div id="neuroSummary">
               <span id="na" class="grpA"></span><span class="dotsep">/</span
               ><span id="nb" class="grpB"></span><span class="dotsep">·</span
-              ><em>Illustrative targets · Simulated response</em>
+              ><em>Virtual groups · Illustrative response</em>
             </div>
           </div>
           <div id="lab" hidden>
@@ -1808,7 +1901,7 @@
               viewBox="0 0 1160 350"
               xmlns="http://www.w3.org/2000/svg"
               role="img"
-              aria-label="A laser enters a chip from the left. Two paths split, pass through a phase shifter and a reference arm, then recombine into outputs A and B."
+              aria-label="A laser enters a chip from the left. Two paths split, pass through an upper arm with copper heater rings and a lower reference arm, then recombine into outputs A and B."
             >
               <defs>
                 <linearGradient id="chassis" x2=".3" y2="1">
@@ -1850,13 +1943,21 @@
                   <stop offset=".95" stop-color="#454b65" />
                   <stop offset="1" stop-color="#1c2033" />
                 </linearGradient>
-                <linearGradient id="phaseBlock" x2="0" y2="1">
-                  <stop stop-color="#cdbaff" />
-                  <stop offset=".09" stop-color="#8576b6" />
-                  <stop offset=".3" stop-color="#473072" />
-                  <stop offset=".72" stop-color="#261645" />
-                  <stop offset="1" stop-color="#9688c4" />
+                <linearGradient id="copperTrace" x2="0" y2="1">
+                  <stop stop-color="#883a17"/><stop offset="12%" stop-color="#ffcf95"/>
+                  <stop offset="39%" stop-color="#bd6132"/><stop offset="51%" stop-color="#ffdaa3"/>
+                  <stop offset="76%" stop-color="#a54820"/><stop offset="88%" stop-color="#743419"/>
+                  <stop offset="1" stop-color="#f4a464"/>
                 </linearGradient>
+                <radialGradient id="warmAir">
+                  <stop stop-color="#ffae43" stop-opacity=".8"/><stop offset=".46" stop-color="#ff6c25" stop-opacity=".49"/>
+                  <stop offset="1" stop-color="#f5470f" stop-opacity="0"/>
+                </radialGradient>
+                <g id="cuLoop" fill="none" transform="rotate(8)">
+                  <ellipse rx="11" ry="25" stroke="#351b16" stroke-width="8"/>
+                  <ellipse rx="11" ry="25" stroke="url(#copperTrace)" stroke-width="6"/>
+                  <ellipse rx="11" ry="25" stroke="#ffe1a3" stroke-width="2.3" style="opacity:var(--ringHeat,0)"/>
+                </g>
                 <radialGradient id="flare">
                   <stop stop-color="#fff" />
                   <stop offset=".1" stop-color="#f2e0ff" />
@@ -2142,40 +2243,31 @@
                 <use href="#junction" x="359" y="170" />
                 <use href="#junction" transform="translate(719 170) scale(-1 1)" />
                 <g transform="translate(539 105)">
-                  <rect x="-55" y="-17" width="110" height="39" rx="6" fill="#0b0c17" stroke="#717899" />
-                  <rect
-                    x="-55"
-                    y="-20"
-                    width="110"
-                    height="38"
-                    rx="6"
-                    fill="url(#phaseBlock)"
-                    stroke="#b0a1ce"
-                    stroke-width="1.25"
-                  />
-                  <rect x="-49" y="-17" width="98" height="32" rx="2" fill="url(#ribs)" />
-                  <rect x="-27" y="-15" width="54" height="28" rx="6" fill="#25183b" stroke="#655586" />
-                  <text
-                    id="chipDegree"
-                    fill="#faf5ff"
-                    font-size="17"
-                    font-weight="600"
-                    text-anchor="middle"
-                    y="5"
-                  >
-                    90°
-                  </text>
+                  <title>Copper heater rings on the upper optical path</title>
+                  <ellipse rx="139" ry="55" fill="url(#warmAir)" id="heatingGlow"/>
+                  <path d="M-104 -32H-82L-68 -22H68L82 -32H104" fill="none" stroke="#efab68" stroke-width="3.5" />
+                  <g stroke="#ffcc85" stroke-width="2" fill="#9c522d">
+                    <circle cx="-104" cy="-32" r="5"/><circle cx="104" cy="-32" r="5"/>
+                  </g>
+                    <use href="#cuLoop" x="-60"/>
+                    <use href="#cuLoop" x="-40"/>
+                    <use href="#cuLoop" x="-20"/>
+                    <use href="#cuLoop" x="0"/>
+                    <use href="#cuLoop" x="20"/>
+                    <use href="#cuLoop" x="40"/>
+                    <use href="#cuLoop" x="60"/>
+                  <text id="chipDegree" x="0" y="106" font-size="16" font-weight="600" fill="#ffd6ac" text-anchor="middle">0°</text>
                 </g>
                 <g class="hair">
-                  <path d="M539 37V82M359 196v119M719 196v119" />
+                  <path d="M539 37V74M359 196v119M719 196v119" />
                   <g fill="#bfbde0">
-                    <circle cx="539" cy="82" r="2.4" />
+                    <circle cx="539" cy="74" r="2.4" />
                     <circle cx="359" cy="196" r="2.4" />
                     <circle cx="719" cy="196" r="2.4" />
                   </g>
                 </g>
                 <g class="ledtxt">
-                  <text x="539" y="26">Phase shifter</text>
+                  <text x="539" y="26" style="fill:#ffce9b;font-weight:600">Thermal tuning · Copper rings</text>
                   <text x="359" y="336">Splitter</text>
                   <text x="719" y="336">Combiner</text>
                 </g>
@@ -2229,6 +2321,17 @@
             </div>
           </div>
         </section>
+        <div class="tuning" id="thermalBar">
+          <div class="thermalName">
+            <svg viewBox="0 0 52 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 13h50" stroke="#c8adff"/><g transform="skewX(-9)"><ellipse cx="12" cy="13" rx="5" ry="10"/><ellipse cx="22" cy="13" rx="5" ry="10"/><ellipse cx="32" cy="13" rx="5" ry="10"/><ellipse cx="42" cy="13" rx="5" ry="10"/></g>
+            </svg>
+            <label for="heaterControl">Thermal tuning</label>
+          </div>
+          <input class="range" type="range" min="0" max="2" step="0.01" value="0" id="heaterControl" aria-label="Copper heater voltage" />
+          <output for="heaterControl" id="liveVolts"></output>
+          <span class="heatStats"><span>Heater <b id="liveHeat"></b></span><span>Est. temp <b id="liveTemp"></b></span></span>
+        </div>
         <div class="controls">
           <div class="control">
             <h2>Laser</h2>
@@ -2246,7 +2349,7 @@
             </div>
           </div>
           <div class="control">
-            <h2>Quick settings</h2>
+            <h2>Manual routes</h2>
             <div role="group" aria-label="Quick phase settings" class="choice">
               <button data-angle="0" aria-pressed="false">A only</button
               ><button data-angle="90" aria-pressed="true">50 / 50</button
@@ -2367,6 +2470,21 @@
         >
       </p>
       <p>
+        <b>Worm decides</b> compares two simulated sensory signals on a scale of 0 to 100. The higher score selects A or B. Equal positive scores split the light evenly. Two zero scores turn the laser off. This rule was invented for the exhibition. It does not predict a real worm’s behaviour.
+      </p>
+      <p>
+        The dashed line carries a control command back to the chip. The solid lines show light from the chip to the virtual groups. The numbers on the signal sliders are input scores. Output power is measured in milliwatts in this model.
+      </p>
+      <p>
+        <b>Thermal tuning.</b> The copper rings illustrate a heater above the upper path. Heat changes how the light wave lines up with the wave on the lower path. As the two waves meet, their relative phase sets the output. The rings are a schematic drawing. Their colour shows heating. Light stays inside the optical path.
+      </p>
+      <p>
+        Try 75 and 25, then 75 and 75, then 25 and 75. Watch the heater change from 0 to 10 to 20 mW. Press <b>Auto demo</b> to cycle through the examples. With both signals at zero the heater and laser turn off. A separate laser switch can stop the light while the heater stays on.
+      </p>
+      <p>
+        <b>Manual mode.</b> Change the heater voltage, phase or a manual route to take control. Moving a signal restores the virtual worm’s control. Saving a run records the optical settings. Loading it returns to manual mode.
+      </p>
+      <p>
         <b>Follow the light.</b> Select A only, B only or 50 / 50. The light travels through an optical
         switch. A glow then spreads through the selected virtual group. Turn the laser off to show both
         groups at rest.
@@ -2385,7 +2503,7 @@
           <b>Split.</b> The laser sends light into a splitter. Each path carries half the input power.
         </li>
         <li>
-          <b>Shift.</b> The phase shifter moves the peaks of one wave relative to the other. In Wave
+          <b>Shift.</b> Heating one path moves the peaks of one wave relative to the other. In Wave
           view, watch the solid and dashed lines.
         </li>
         <li>
@@ -2448,7 +2566,7 @@
           chip layout, waves and light speed are illustrations.
         </p>
       </details>
-      <button class="primary" id="try">Start with A only</button>
+      <button class="primary" id="try">Try the signal controls</button>
     </dialog>
 
     <!-- Keep this order. These classic scripts also work when the file is opened offline. -->
@@ -2505,6 +2623,16 @@
           b: total - a,
           loss: input - total,
         };
+      }
+
+      // Two invented sensory inputs for the classroom controller. The inputs are
+      // arbitrary scores, independent of the light arriving at the output ports.
+      // A distinct no-signal state avoids routing light when neither input is active.
+      function wormDecision(cueA, cueB) {
+        if (cueA === 0 && cueB === 0) return {phase:0, light:false, result:'No signal', reason:'Both inputs are zero.'};
+        if (cueA === cueB) return {phase:90, light:true, result:'Both groups', reason:'Equal signals split the light.'};
+        if (cueA > cueB) return {phase:0, light:true, result:'Group A', reason:'Signal A is stronger.'};
+        return {phase:180, light:true, result:'Group B', reason:'Signal B is stronger.'};
       }
     </script>
     <!-- PART 4 • Worm and neuron animation -->
@@ -3013,26 +3141,42 @@
               1.9
             );
           }
-          box(
-            280,
-            132,
-            92,
-            38,
-            7,
-            grad(0, 132, 0, 171, ['#987cce', '#45335e', '#261e40', '#796997']),
-            '#c2b2ea'
-          );
-          for (let z = 0; z < 12; z++)
-            line(
-              [
-                [286 + 7 * z, 135],
-                [286 + 7 * z, 166],
-              ],
-              '#221d3f88',
-              3
-            );
-          box(296, 137, 60, 28, 5, '#19142b');
-          txt(Math.round(deg) + '°', 326, 152, 18, ice, 600);
+          // The copper loops represent a heater over one waveguide. The light stays
+          // on the violet path. The model calculates electrical power separately.
+          const heater = state.heater || model({phase:deg,on:laser,lengthCm:len,bits:0,seconds:1});
+          const warmth = sat(heater.heat/20);
+          const copper = grad(0,-23,0,23,['#662b17','#ffb678','#b45b36','#ffdaab','#a14a26','#542419','#e99c67']);
+          const leads = [[253,120],[267,120],[278,130],[374,130],[385,120],[399,120]];
+          line(leads, '#341a16', 6);
+          line(leads, '#ca814f', 2.6);
+          for (const x of [253,399]) {
+            disc(x,120,6,'#75401e','#ffc686',1.6);
+            disc(x,120,2.5,'#ffdbad');
+          }
+          g.save();
+          for (const x of [290,326,362]) shine(x,151,52,'#f8782c',warmth*.51);
+          const ringXs=Array.from({length:7},(_,i)=>278+16*i);
+          function coilPass(front) {
+            for (const x of ringXs){
+              g.save();
+              g.translate(x,151); g.rotate(.13);
+              g.beginPath(); g.ellipse(0,0,9,21,0,front?Math.PI/2:-Math.PI/2,front?1.5*Math.PI:Math.PI/2);
+              g.strokeStyle='#341b17';g.lineWidth=7;g.stroke();
+              g.lineWidth=5;g.strokeStyle=copper;g.stroke();
+              g.lineWidth=2;g.strokeStyle=inkA('#ffdd8d',.07+warmth*.88);g.stroke();
+              g.restore();
+            }
+          }
+          coilPass(false);
+          line([[259,151],[393,151]],'#1c2640',9);
+          if(laser){
+            line([[259,151],[393,151]],'#b276f0',6);
+            line([[259,151],[393,151]],'#efd9ff',2);
+            if(!freeze) travel([[259,151],[393,151]],(tick-.515)/.208,violet,1,4.6);
+          }
+          coilPass(true);
+          g.restore();
+          txt('Copper rings',326,118,15,'#ffd2a6',600);
           for (const j of [0, 1]) {
             const pts = [];
             for (let k = 0; k <= 120; k++) {
@@ -3046,9 +3190,11 @@
             g.setLineDash([]);
           }
           txt('Laser', 75, 256, 19, muted, 500);
-          txt('MZI switch', 327, 56, 21, ice, 600);
-          txt('Phase shift', 327, 350, 18, muted);
-          line(
+          txt('MZI  ·  Thermal tuning', 315, 56, 20, ice, 600);
+          box(273,266,106,25,7,'#121b31','#655144');
+          txt(Number(heater.temp.toFixed(1)) + ' °C', 326,279,17, '#ffc483',600);
+          if(!compact) txt('Heater  ' + Number(heater.heat.toFixed(1)) + ' mW    ·    Phase  ' + Number(deg.toFixed(1))+'°', 327, 350, 18, '#f4d7bd', 500);
+          if(!compact) line(
             [
               [327, 330],
               [327, 319],
@@ -3056,6 +3202,22 @@
             '#8792b4',
             1
           );
+        }
+        // The dashed control signal travels toward the heater, opposite the light.
+        function commandWire(){
+          if(!state.controlled) return;
+          const mint='#85e3cc';
+          const path=compact ? [[622,61],[544,61],[494,61],[460,61],[436,65],[420,79],[399,109]] :
+            [[691,76],[651,45],[637,37],[612,35],[507,35],[463,35],[446,41],[429,58],[399,109]];
+          g.save();
+          g.setLineDash([5,6]);
+          g.lineDashOffset=freeze?0:-t*23;
+          line(path, '#82dbc6b5',1.8);
+          g.restore();
+          line([[395,115],[397,101],[409,108]],mint,1,true);
+          disc(...path[0],4.2,mint,'#27505a',1.5);
+          if(!freeze)travel(path,(tick/2.8)*1.18,mint,.86,3.8);
+          txt(compact?'Control':'Control signal',compact?550:541,compact?50:18,compact?15:16,mint,600);
         }
         function output(s, c, p, f, section) {
           const y = 202 + 71 * s;
@@ -3075,6 +3237,7 @@
           buildWorm();
           drawInset();
           chip();
+          commandWire();
           output(-1, rgbA, pA, a, 0);
           output(1, rgbB, pB, 1 - a, 0);
           neuronGroup(-1, pA, rgbA);
@@ -3087,6 +3250,7 @@
           g.clip();
           g.translate(0, -40);
           chip();
+          commandWire();
           output(-1, rgbA, pA, a, 1);
           output(1, rgbB, pB, 1 - a, 1);
           g.restore();
@@ -3130,7 +3294,6 @@
         moving = !prefersReduced.matches,
         auto = false,
         cycleStart = 0,
-        startDegree = 90,
         frame = 0,
         prev = 0,
         lastPaint = 0;
@@ -3140,6 +3303,61 @@
       const neuralScreen = el('nCanvas'),
         nc = neuralScreen.getContext('2d');
       const narrowN = window.matchMedia('(max-width:720px)');
+
+      // Sensory scores have no physical units. The worm model compares these first.
+      // The virtual heater then implements the phase required for the chosen route.
+      let wormControl = true;
+      const demoInputs = [[75,25], [25,75], [50,50], [0,0]];
+      function currentDecision(){
+        return wormDecision(Number(el('senseA').value), Number(el('senseB').value));
+      }
+      function applySignals(pair) {
+        if (pair) {
+          el('senseA').value = pair[0];
+          el('senseB').value = pair[1];
+        }
+        wormControl=true;
+        const decision = currentDecision();
+        power = decision.light;
+        degrees = decision.phase;
+        pulseTime = 0;
+      }
+      function changeController(followWorm) {
+        setAuto(false);
+        wormControl = followWorm;
+        if (followWorm) applySignals();
+        render(true);
+      }
+      function updateController() {
+        const v = model(inputs());
+        el('wormMode').setAttribute('aria-pressed',String(wormControl));
+        el('manualMode').setAttribute('aria-pressed',String(!wormControl));
+        for(const ch of ['A','B']){
+          const input=el('sense'+ch);
+          el('val'+ch).textContent=input.value;
+          input.style.setProperty('--strength',input.value+'%');
+        }
+        const choice = currentDecision();
+        const result = !wormControl?'Manual':!power&&choice.light?'Laser off':choice.result;
+        const reason = !wormControl?'Move a signal to return.':!power&&choice.light?'Light is paused.':choice.reason;
+        const title=el('routeTitle'), label=el('routeReason');
+        const name=wormControl&&power?'Choice · '+result:result;
+        if(title.textContent!==name)title.textContent=name;
+        if(label.textContent!==reason)label.textContent=reason;
+        title.dataset.result=result;
+        el('heaterControl').value=v.voltage.toFixed(2);
+        el('heaterControl').style.setProperty('--percent',v.voltage*50+'%');
+        el('heaterControl').setAttribute('aria-valuetext',v.voltage.toFixed(2)+' volts, '+fmt(v.heat,2)+' milliwatts');
+        el('liveVolts').textContent=v.voltage.toFixed(2)+' V';
+        el('liveHeat').textContent=fmt(v.heat,2)+' mW';
+        el('liveTemp').textContent=fmt(v.temp,1)+' °C';
+        el('chip').style.setProperty('--ringHeat', String(v.heat/20));
+        el('heatingGlow').setAttribute('opacity', String(v.heat/20));
+      }
+      el('wormMode').onclick=()=>changeController(true);
+      el('manualMode').onclick=()=>changeController(false);
+      el('senseA').oninput=el('senseB').oninput=()=>changeController(true);
+      el('heaterControl').oninput=()=>setAngle(phaseFromVoltage(Number(el('heaterControl').value)));
 
       // Resize the drawing to match the desktop or narrow layout.
       function refreshNeural() {
@@ -3158,6 +3376,8 @@
         nc.clearRect(0, 0, w, h);
         drawNeural(nc, {
           time: pulseTime,
+          controlled: wormControl,
+          heater: model(inputs()),
           phase: degrees,
           laser: power,
           length: Number(el('length').value),
@@ -3189,7 +3409,6 @@
         }
       }
       el('neurons').onclick = () => {
-        setAuto(false);
         modeNeurons(true);
       };
       el('pulse').onclick = () => {
@@ -3222,14 +3441,11 @@
         iconLabel('auto', auto, auto ? 'Stop demo' : 'Auto demo');
         if (auto) {
           power = true;
-          startDegree = degrees;
           lastAutoPart = -1;
           cycleStart = performance.now();
-          if (neuralMode) {
-            degrees = 0;
-            pulseTime = 0;
-            motion(!prefersReduced.matches);
-          }
+          applySignals(demoInputs[0]);
+          lastAutoPart=0;
+          motion(!prefersReduced.matches);
         }
         if (!auto) el('read').textContent = '';
       }
@@ -3240,7 +3456,6 @@
         refreshNeural();
       }
       function view(waves) {
-        if (neuralMode) setAuto(false);
         modeNeurons(false);
         labMode = false;
         el('lab').hidden = true;
@@ -3258,6 +3473,12 @@
 
       // Change these sentences to edit the explanation shown below the controls.
       function describe(d) {
+        if(wormControl){
+          const choice=currentDecision();
+          if (!choice.light) return ['Both signals are zero.', 'The controller turns off the laser and heater. Raise either signal to start again.'];
+          if (!power) return ['Laser off.', 'The copper heater keeps its current setting. Switch the laser on to see the route.'];
+          return [choice.reason, (d===0?'The heater stays cool. Light goes to A.':d===180?'The controller heats the upper arm. Light goes to B.':'The controller sets a 90° shift. Both groups receive the same power.')];
+        }
         if (neuralMode) {
           if (!power) return ['Laser off.', 'Both virtual groups are at rest.'];
           if (d === 0) return ['Group A only.', 'Follow the cyan pulse into the enlarged nerve ring.'];
@@ -3283,6 +3504,7 @@
 
       // Update every view from the current phase, power and input settings.
       function render(announce = false) {
+        updateController();
         targetSummary();
         renderLab();
         const d = degrees;
@@ -3311,7 +3533,7 @@
         }
         el('phase').value = d;
         el('degree').textContent = fmt(d, 2) + '°';
-        el('chipDegree').textContent = Math.round(d) + '°';
+        el('chipDegree').textContent = fmt(d,1) + '°  ·  ' + el('liveTemp').textContent;
         el('offset').textContent = fmt(d, 2) + '° apart';
         phase.style.setProperty('--percent', (d / 180) * 100 + '%');
         phase.setAttribute(
@@ -3342,6 +3564,7 @@
       }
       function setAngle(d) {
         setAuto(false);
+        wormControl=false;
         degrees = Number(d);
         if (neuralMode) pulseTime = 0;
         render(true);
@@ -3372,34 +3595,16 @@
         }
       }
 
-      // The chip and wave views sweep smoothly between phase settings.
-      function demoAngle(elapsed) {
-        const order = [0, 90, 180, 90];
-        const i = Math.floor(elapsed / 3800);
-        const from = i === 0 ? startDegree : order[(i - 1) % 4],
-          to = order[i % 4];
-        const t = Math.min(1, (elapsed % 3800) / 1450);
-        const mix = prefersReduced.matches ? 1 : (1 - Math.cos(t * Math.PI)) * 0.5;
-        return Math.round(from + (to - from) * mix);
-      }
-
-      // The Neurons demo cycles through A, B, equal split and laser off.
+      // Auto demo changes the two sensor scores. The same decision function as
+      // manual sensor movement selects the light route in every view.
       function tick(t) {
         let redraw = false;
         if (neuralMode && moving && power) pulseTime += Math.min(100, Math.max(0, t - prev)) * 0.001;
-        if (auto && neuralMode) {
-          const part = Math.floor(Math.max(0, t - cycleStart) / NEURON_STEP_MS) % 4;
+        if (auto) {
+          const part = Math.floor(Math.max(0, t - cycleStart) / NEURON_STEP_MS) % demoInputs.length;
           if (part !== lastAutoPart) {
             lastAutoPart = part;
-            power = part !== 3;
-            degrees = [0, 180, 90, 90][part];
-            pulseTime = 0;
-            redraw = true;
-          }
-        } else if (auto) {
-          const target = demoAngle(Math.max(0, t - cycleStart));
-          if (degrees !== target) {
-            degrees = target;
+            applySignals(demoInputs[part]);
             redraw = true;
           }
         }
@@ -3434,6 +3639,7 @@
       };
       el('laser').onclick = () => {
         setAuto(false);
+        if(wormControl && !currentDecision().light) wormControl=false;
         power = !power;
         pulseTime = 0;
         render(true);
@@ -3445,7 +3651,7 @@
         setAuto(false);
         power = true;
         frame = 0;
-        degrees = 0;
+        applySignals(demoInputs[0]);
         modeNeurons(true);
         motion(!prefersReduced.matches);
         render(true);
@@ -3459,9 +3665,10 @@
       el('try').onclick = () => {
         el('guide').close();
         power = true;
+        setAuto(false);
+        applySignals(demoInputs[0]);
         modeNeurons(true);
-        setAngle(0);
-        phase.focus();
+        el('senseA').focus();
       };
       el('guide').addEventListener('click', (event) => {
         const b = el('guide').getBoundingClientRect();
@@ -3568,7 +3775,6 @@
         show('mwb', opt(v.b) + ' mW');
       }
       function readings() {
-        if (neuralMode) setAuto(false);
         modeNeurons(false);
         labMode = true;
         el('scene').hidden = true;
@@ -3590,6 +3796,7 @@
       }
       function restore(data) {
         setAuto(false);
+        wormControl=false;
         degrees = data.phase;
         power = data.on;
         el('length').value = data.lengthCm;
@@ -3603,6 +3810,7 @@
       }
       // Load the same settings on first visit and when Reset is clicked.
       setDefaults();
+      applySignals(demoInputs[0]);
       motion(moving);
       render();
       requestAnimationFrame(tick);
