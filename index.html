@@ -20,7 +20,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#0b0c12" />
     <title>Photon Lab · AEX 2</title>
-    <meta name="description" content="Explore light routing, weighted sums, simple pattern recognition and a simulated comparison of chip energy, time and temperature in Photon Lab."/>
+    <meta name="description" content="Explore light routing, weighted sums and a simulated comparison of chip energy, time and temperature in Photon Lab."/>
     <!-- PART 1 • CSS colours and layout -->
     <style>
       /* Start here to change the page background, controls and text colours.
@@ -1696,7 +1696,7 @@
       .ax-sim {display:flex;gap:8px;align-items:center;letter-spacing:0;text-transform:none;font-size:.91rem;font-weight:500;color:var(--lav)}
       .ax-sim::before {content:"";width:7px;height:7px;border-radius:100%;background:currentColor;box-shadow:0 0 11px currentColor}
       .ax-field {background-color:#10121f;background-image:radial-gradient(ellipse at center,#3426545c,transparent 75%),linear-gradient(#b2a9ff08 1px,transparent 1px),linear-gradient(90deg,#b2a9ff08 1px,transparent 1px);background-size:auto,30px 30px,30px 30px}
-      .ax-split,.ax-pattern-layout,.ax-lanes {display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr)}
+      .ax-split,.ax-lanes {display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr)}
       .ax-circuit,.ax-drawing {padding:var(--pad);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
       .ax-machine {width:100%;max-width:870px;margin:auto;display:block}
       .ax-svg-label {font-size:19px;font-weight:550}
@@ -1706,7 +1706,7 @@
       .ax-key span {display:flex;align-items:center;gap:9px}
       .ax-key i {display:inline-block;width:28px;height:3px;background:linear-gradient(to right,var(--a) 50%,var(--b) 50%);border-radius:2px}
       .ax-key span+span i {background:repeating-linear-gradient(to right,var(--lav) 0 6px,transparent 6px 10px)}
-      .ax-settings,.ax-templates {padding:var(--pad);border-left:var(--rule);display:flex;flex-direction:column;justify-content:center}
+      .ax-settings {padding:var(--pad);border-left:var(--rule);display:flex;flex-direction:column;justify-content:center}
       .ax-channel {display:grid;gap:13px;margin-top:22px}
       .ax-channel+.ax-channel {border-top:var(--rule);padding-top:20px}
       .ax-page .sense {font-size:1rem;color:#e5e4f3;gap:4px 12px;grid-template-columns:minmax(0,1fr) auto;min-width:0;font-weight:500}
@@ -1719,7 +1719,6 @@
       .ax-formula b,#ax-class {color:#e0ceff}
       .ax-foot {margin:16px 2px 0;font-size:.96rem}
       .ax-foot b {color:#e4dcfb}
-      .ax-pattern-layout {grid-template-columns:1fr 1fr}
       .ax-drawing .ax-key i {width:12px;height:12px;background:var(--a);border-radius:3px}
       .ax-drawing .ax-key span+span i {background:#24273c;border:1px solid #52516b}
       .ax-choose {display:grid;grid-template-columns:minmax(0,1fr) minmax(162px,.7fr);align-items:center;gap:clamp(18px,2.4vw,45px);width:100%;max-width:520px;margin:12px auto}
@@ -1775,7 +1774,6 @@
         header .row {flex-wrap:wrap;gap:0;padding-top:8px}
         .ax-nav {order:3;flex-basis:100%;justify-content:space-between;gap:0 10px}
         .ax-nav a {min-height:46px}
-        .ax-pattern-layout {grid-template-columns:1fr 1.05fr}
         .ax-choose {gap:12px;grid-template-columns:1fr 153px}
         .ax-match {gap:8px;grid-template-columns:28px 100px 1fr 43px;font-size:.95rem}
       }
@@ -1785,8 +1783,8 @@
         .ax-channel{gap:8px;margin-top:12px}.ax-channel+.ax-channel{padding-top:14px}
       }
       @media(max-width:900px) {
-        .ax-split,.ax-pattern-layout {grid-template-columns:1fr}
-        .ax-settings,.ax-templates {border-left:0;border-top:var(--rule)}
+        .ax-split {grid-template-columns:1fr}
+        .ax-settings {border-left:0;border-top:var(--rule)}
         .ax-settings {display:grid;grid-template-columns:1fr 1fr;gap:0 25px}
         .ax-settings h2,.ax-settings p {grid-column:1/-1}
         .ax-channel+.ax-channel {padding-top:0;border-top:0}
@@ -2013,19 +2011,10 @@
       .jf-mask i {background:#292b44}
       .jf-mask .on {background:var(--a)}
       .jf-small .jf-mask {gap:3px;width:22px}
-      #ax-patterns .ax-grid {grid-template-columns:repeat(var(--cells),minmax(0,1fr));grid-template-rows:repeat(var(--cells),minmax(0,1fr));width:100%;min-width:0;gap:4px}
-      #ax-patterns .ax-grid button {border-radius:4px;min-width:0;min-height:0;touch-action:manipulation}
-      #ax-patterns .ax-grid button[aria-pressed=true] {box-shadow:inset 0 0 8px #ccfaff33,0 0 13px #00ddff1c}
-      #ax-patterns.jf-small .ax-grid {gap:9px}
-      #ax-patterns.jf-small .ax-grid button {border-radius:12px}
       .jf-pick {display:grid;gap:8px}
       #ax-grid-mode {width:100%;background:#1c1d32;border:1px solid #4c4b6b;border-radius:8px;padding:10px 27px 10px 10px;min-width:0;color:#e2e2f8;font:inherit;font-size:.95rem;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#cab8e8 50%),linear-gradient(135deg,#cab8e8 50%,transparent 50%);background-position:calc(100% - 15px) 53%,calc(100% - 10px) 53%;background-size:5px 5px;background-repeat:no-repeat}
       .jf-pick button {padding-block:6px;min-height:39px}
       .jf-erase {color:var(--lav);text-decoration:underline;text-underline-offset:4px}
-      #ax-patterns .ax-choose {margin-block:0;gap:clamp(14px,2vw,30px);grid-template-columns:minmax(0,1fr) minmax(160px,.63fr);max-width:570px}
-      #ax-patterns .ax-match {grid-template-columns:32px 110px minmax(0,1fr) 62px;padding:15px 0}
-      #ax-patterns .ax-match strong {font-variant-numeric:tabular-nums;white-space:nowrap}
-      #ax-patterns .ax-match.win strong {color:var(--a)}
       .jf-hint {text-align:center}
       #ax-work {border-top:1px solid #39394c;padding:24px var(--pad)}
       #ax-work>p {margin:8px 0;max-width:80ch}
@@ -2033,14 +2022,12 @@
       .jf-proof-grid span {padding:4px 2px;text-align:center;background:#232538;border-radius:4px;font-size:.98rem;color:#b4b4c8}
       .jf-proof-grid .hit {color:var(--a);background:#1b3949}
       .jf-proof-grid .miss {color:var(--b);background:#3a2928}
-      #ax-patterns.jf-small .jf-proof-grid {max-width:190px}
       /* A single clock drives the presentation. The experiment tabs remain interactive in Explore Mode. */
       .jf-tour :is(.ax-head .tools,#ax-run-p,.ax-foot,.ax-after,.ax-sliders,.ax-computation a,.ax-samples,.jf-route-tools,.jf-instruction .tools,.jf-hint,.jf-pick,#ax-proof,.ax-result a,.jf-pause) {display:none!important}
       .jf-tour .jf-route-select {display:none}
       .jf-tour .jf-source {display:flex}
       .jf-tour .jf-route-line {padding:16px var(--pad) 0}
       .jf-tour .jf-route-line::after {content:"Optical switch simulation";font-size:.95rem;color:#b9b9d5}
-      .jf-tour #ax-patterns .ax-choose {display:block;max-width:295px}
       .jf-tour .ax-drawing {justify-content:center}
       .jf-tour .ax-circuit {padding-block:18px}
       .jf-tour .ax-machine {max-height:310px}
@@ -2049,15 +2036,12 @@
       .jf-tour #ax-calculation .ax-channel+.ax-channel {padding-top:14px}
       .jf-tour #ax-calculation .ax-result {padding-block:12px}
       .jf-tour #ax-calculation .ax-formula {font-size:1.45rem}
-      .jf-tour .ax-pattern-layout {grid-template-columns:.87fr 1.13fr}
-      .jf-tour #ax-patterns .ax-match {padding-block:11px}
       .jf-tour .ax-page .ax-head {margin:0 0 18px}
       .jf-tour .ax-page h1 {font-size:clamp(1.9rem,3vw,2.7rem)}
       .jf-tour .ax-page .ax-head p {font-size:1.08rem;margin-top:6px}
       .jf-tour .ax-page .ax-result {padding-block:16px}
       .jf-tour #ax-routing:not(.jf-advanced) .scene {max-width:min(1200px,132vh)}
       .jf-tour #ax-calculation .ax-settings {border-left:var(--rule)}
-      .jf-tour #ax-pixels,.jf-tour .ax-templates {pointer-events:none}
       .jf-tour #ax-compare .ax-lane {padding-block:16px}
       .jf-tour #ax-compare .ax-chip {max-width:395px}
       .jf-hold main *, .jf-hold main *::after {animation-play-state:paused!important}
@@ -2103,9 +2087,6 @@
         .jf-tour .ax-settings .sense {gap:1px 9px}
         .jf-tour .jf-instruction,.jf-tour .ax-page .ax-result {padding-block:10px}
         .jf-tour .jf-instruction p {margin-top:3px;font-size:1.01rem}
-        .jf-tour #ax-patterns .ax-choose {max-width:240px}
-        .jf-tour #ax-patterns .ax-match {padding-block:8px}
-        .jf-tour #ax-patterns #ax-matches {margin-top:10px}
         .jf-tour #ax-compare .ax-chip {max-width:305px}
         .jf-tour .ax-conclusion {padding-block:12px}
         .jf-tour .jf-end>div {padding:26px}
@@ -2127,9 +2108,7 @@
         .jf-nav .ax-nav {gap:0;justify-content:space-between}
         .jf-transport {flex-wrap:wrap}
         .jf-tracker {font-size:.93rem}
-        .jf-tour .ax-templates {border-top:0;border-left:var(--rule)}
         .jf-tour .ax-match .jf-mask {width:22px}
-        .jf-tour #ax-patterns .ax-match {grid-template-columns:22px 92px minmax(0,1fr) 54px;gap:6px}
         .jf-tour .ax-split {grid-template-columns:1fr}
         .jf-tour #ax-calculation .ax-settings {display:none}
         .jf-instruction {flex-wrap:wrap}
@@ -2139,14 +2118,7 @@
         .jf-route-note strong {display:block}
       }
       @media(max-width:750px) {
-        .jf-tour .ax-pattern-layout {grid-template-columns:1fr}
-        .jf-tour .ax-templates {border-left:0;border-top:var(--rule)}
-        .jf-tour #ax-patterns .ax-choose {max-width:180px}
         .jf-tour .ax-drawing {padding-block:10px;gap:5px}
-        .jf-tour #ax-patterns .ax-match {padding-block:6px}
-        .jf-tour #ax-patterns .ax-templates {padding-block:10px}
-        .jf-tour .ax-templates p {font-size:.9rem}
-        .jf-tour #ax-patterns #ax-matches {margin-top:5px}
         .jf-steps button {font-size:.82rem;min-height:46px}
         .jf-steps button span {display:none}
         .jf-steps button.jf-past {color:#b39ee2}
@@ -2184,10 +2156,6 @@
         .jf-route-tools {gap:7px}
         .jf-advanced-head {gap:10px}
         .jf-advanced-head p {font-size:.92rem}
-        #ax-patterns .ax-choose {grid-template-columns:1fr 136px;gap:12px}
-        #ax-patterns .ax-grid {gap:2px}
-        #ax-patterns .ax-grid button {border-radius:2px}
-        #ax-patterns .ax-match {gap:7px;grid-template-columns:26px 96px minmax(0,1fr) 55px}
         #ax-grid-mode {font-size:.84rem}
         .jf-proof-grid {gap:2px}
         .jf-proof-grid span {font-size:.81rem;padding:3px 0}
@@ -2201,13 +2169,6 @@
         .jf-tour .ax-chip-title h2 {font-size:1rem}
       }
       @media(max-width:520px){
-        #ax-patterns:not(.jf-small) .ax-choose {display:flex;flex-direction:column;gap:12px}
-        #ax-patterns .ax-grid {width:min(100%,285px);margin:auto}
-        #ax-patterns:not(.jf-small) .jf-pick {width:100%;grid-template-columns:1fr auto;align-items:center}
-        #ax-patterns:not(.jf-small) .ax-presets {grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,1fr)}
-        #ax-patterns .jf-pick button {padding-inline:8px}
-        #ax-patterns .ax-presets button {white-space:normal}
-        #ax-patterns .ax-result {gap:12px}
         .jf-route-select button svg {display:none}
         .jf-tour #ax-calculation .ax-key {font-size:.8rem}
         .jf-nav .ax-nav a {font-size:.81rem}
@@ -2220,8 +2181,6 @@
         .jf-buttons .jf-restart svg {display:none}
         .jf-route-tools button {font-size:.79rem;padding-inline:6px}
         #ax-readings svg {display:none}
-        #ax-patterns.jf-small .ax-choose {display:flex;flex-direction:column}
-        #ax-patterns.jf-small .jf-pick {width:100%}
         .jf-instruction .tools {gap:5px}
         .jf-instruction button {padding-inline:8px}
       }
@@ -2267,6 +2226,127 @@
         #ax-routing .experiment #rate {font-size:1.5rem}
         .jf-tour .jf-instruction .tools {flex-shrink:1}
       }
+      /* Comparison. The two timed calculations use the same input controls. */
+      #ax-compare .ax-lane {min-width:0;text-align:left}
+      #ax-compare .ax-head p {max-width:none}
+      #ax-compare .ax-top {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+      #ax-compare .ax-chip-title {flex:1 1 auto}
+      #ax-compare .ax-chip-title>div>span {display:block;color:#c9c9df;font-size:.95rem;line-height:1.4}
+      #ax-compare .ax-top .ax-chip {width:41%;max-width:290px;flex:none;margin:0}
+      #ax-compare .ax-chip text {font-size:33px}
+      #ax-compare .ax-small-result {display:none}
+      #ax-compare .ax-work {display:grid;gap:3px;margin:0 0 12px}
+      #ax-compare .ax-row {
+        display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 1.25em 3.3em;
+        gap:9px;padding:6px 12px;line-height:1.3;
+        background:rgba(172,176,222,.055);border-radius:7px;
+        font-size:clamp(1.04rem,1.32vw,1.28rem);
+        font-weight:550;font-variant-numeric:tabular-nums;
+      }
+      #ax-compare .ax-row .ax-what {font-size:.94rem;line-height:1.35;color:#cfd0e4;font-weight:500}
+      #ax-compare .ax-row .ax-sym {text-align:center;color:#b5b6cd}
+      #ax-compare .ax-row .ax-term {text-align:right;white-space:nowrap}
+      #ax-compare .ax-row b {color:var(--cue);font-weight:650}
+      #ax-compare .ax-add {background:rgba(255,179,107,.095)}
+      #ax-compare .cue-a .ax-add {background:rgba(84,231,255,.09)}
+      #ax-compare .ax-add .ax-what {color:var(--cue);font-weight:600}
+      #ax-compare .ax-work .ax-row[aria-current="step"] {box-shadow:inset 3px 0 var(--cue);background:rgba(255,179,107,.15)}
+      #ax-compare .cue-a .ax-work .ax-row[aria-current="step"] {background:rgba(84,231,255,.15)}
+      #ax-compare .ax-row[aria-current="step"] .ax-what {color:var(--cue)}
+      #ax-compare .ax-row[data-wait] .ax-sym,#ax-compare .ax-row[data-wait] b,
+      #ax-compare .ax-add[data-wait] .ax-term {visibility:hidden}
+      #ax-compare .ax-row[data-wait] {background:rgba(172,176,222,.035)}
+      #ax-compare .ax-row[data-wait] .ax-what {color:#acacc1}
+      #ax-compare .ax-lane-head {display:flex;justify-content:space-between;gap:8px;align-items:baseline;
+        border-top:var(--rule);padding:10px 0 9px;font-size:.9rem;line-height:1.3;color:#c5c5d9}
+      #ax-compare .ax-lane-head span+span {font-weight:600;white-space:nowrap;color:var(--cue)}
+      #ax-compare .ax-chip-title h2 {color:var(--cue)}
+      #ax-compare .ax-conclusion {min-height:5.05rem}
+      #ax-compare .ax-computation .ax-label {color:#c9c6df}
+      #ax-compare .ax-lane .ax-metric b {min-width:0}
+      #ax-compare .ax-explain .ax-rail {opacity:.35}
+      #ax-compare .ax-explain .ax-metric b {color:#afb2c9}
+      #ax-compare .ax-explain .ax-chip .ax-late {animation:none}
+      @media(prefers-reduced-motion:no-preference) {
+        #ax-compare .ax-row {transition:background-color .25s}
+        #ax-compare .ax-row[aria-current="step"] b {animation:ax-answer-in .32s ease-out}
+        @keyframes ax-answer-in {from {opacity:.2;transform:translateY(4px)}to {opacity:1;transform:translateY(0)}}
+      }
+      @media(min-width:960px) and (max-height:850px) {
+        #ax-compare .ax-head {margin:0 0 12px}
+        #ax-compare .ax-head p {margin-top:4px}
+        #ax-compare .ax-top {margin-bottom:7px}
+        #ax-compare .ax-top .ax-chip {max-width:219px}
+        #ax-compare .ax-lane {padding-block:10px 14px}
+        #ax-compare .ax-row {padding-block:5px}
+        #ax-compare .ax-work {margin-bottom:9px}
+        #ax-compare .ax-lane-head {padding-block:6px 7px}
+        #ax-compare .ax-metrics {gap:6px}
+        #ax-compare .ax-conclusion {padding-block:9px;min-height:4.5rem}
+        #ax-compare .ax-sliders {padding-block:10px}
+      }
+      @media(max-width:1020px) {
+        #ax-compare .ax-chip-title h2 {font-size:1.18rem}
+        #ax-compare .ax-chip-title>div>span {font-size:.87rem}
+        #ax-compare .ax-row {gap:6px;grid-template-columns:minmax(0,1fr) auto 1em 2.7em}
+      }
+      @media(max-width:900px) {
+        #ax-compare .ax-top {display:flex;flex-direction:column;gap:4px}
+        #ax-compare .ax-chip-title {text-align:center}
+        #ax-compare .ax-top .ax-chip {width:85%;max-width:210px}
+        #ax-compare .ax-row {font-size:1rem;gap:4px;padding:6px 8px}
+        #ax-compare .ax-row .ax-what {font-size:.87rem}
+      }
+      @media(max-width:670px) {
+        #ax-compare .ax-chip-title h2 {font-size:1.025rem;min-height:2.55em}
+        #ax-compare .ax-chip-title>div>span {min-height:2.7em;font-size:.83rem}
+        #ax-compare .ax-top .ax-chip {width:100%;max-width:185px}
+        #ax-compare .ax-row {grid-template-columns:auto auto auto;justify-content:center;
+          padding:6px 2px;gap:3px 5px;text-align:center;font-size:clamp(.88rem,3.88vw,1.04rem)}
+        #ax-compare .ax-row .ax-what {grid-column:1/-1;text-align:center;font-size:.82rem}
+        #ax-compare .ax-lane-head {display:grid;gap:2px;text-align:center;justify-content:center;font-size:.85rem}
+        #ax-compare .ax-lane-head span:first-child {font-size:.79rem}
+        #ax-compare .ax-work {margin-bottom:6px}
+        #ax-compare .ax-lane .ax-metrics {gap:10px}
+        #ax-compare .ax-conclusion {min-height:7.6rem}
+      }
+      @media(max-width:365px) {
+        #ax-compare .ax-row {font-size:.80rem;gap:3px}
+        #ax-compare .ax-row .ax-what {font-size:.77rem}
+        #ax-compare .ax-chip-title h2 {font-size:.94rem}
+        #ax-compare .ax-chip-title>div>span {font-size:.78rem}
+        #ax-compare .ax-lane-head span:first-child {font-size:.75rem}
+      }
+      /* Put per-calculation assumptions next to their batch totals. */
+      #ax-compare .ax-energy-math {
+        display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+        gap:3px 8px; padding:7px 10px; border-radius:7px; font-size:.91rem;
+        line-height:1.45; color:#d4d5e7; background:#ffffff09;
+      }
+      #ax-compare .ax-energy-math strong {font-weight:650;color:var(--cue)}
+      #ax-compare .ax-energy-math .ax-energy-sum {font-weight:600;color:#f6f5ff}
+      #ax-compare .ax-energy-parts {display:flex;flex-wrap:wrap;column-gap:5px}
+      #ax-compare .ax-energy-math .ax-energy-sum[aria-hidden=true] {visibility:hidden}
+      #ax-compare .ax-energy-math .ax-energy-sum span {white-space:nowrap}
+      @media(max-width:1200px) {
+        #ax-compare .ax-energy-math {flex-direction:column;align-items:flex-start}
+      }
+      @media(max-width:840px) {
+        #ax-compare .ax-energy-math {padding:6px;font-size:.87rem}
+        #ax-compare .ax-energy-parts {flex-direction:column}
+        #ax-compare .ax-energy-sum {display:flex;flex-wrap:wrap;gap:0 4px}
+      }
+      @media(max-width:670px) {
+        #ax-compare .ax-energy-math {padding:6px 4px;font-size:.82rem}
+        #ax-compare .ax-energy-parts {gap:2px}
+        #ax-compare .ax-energy-setup {min-height:2.9em}
+        #ax-compare .ax-energy-sum {display:flex;flex-direction:column}
+        #ax-compare .ax-energy-rate {display:block;min-height:2.9em}
+        #ax-compare .ax-energy-rate strong,#ax-compare .ax-energy-setup strong {display:block}
+      }
+      @media(max-width:365px) {
+        #ax-compare .ax-energy-math {padding:6px 2px;font-size:.78rem}
+      }
     </style>
   </head>
   <body>
@@ -2304,15 +2384,13 @@
         <div class="ax-nav" id="ax-links" role="navigation" aria-label="Experiments">
           <a href="#routing">Smart Light Routing</a>
           <a href="#calculation">AI Calculation</a>
-          <a href="#patterns">Pattern Recognition</a>
           <a href="#compare">Chip Comparison</a>
         </div>
         <div class="jf-steps" id="ax-steps" role="navigation" aria-label="Demo chapters">
           <button><span>1</span>Light routing</button>
           <button><span>2</span>AI calculation</button>
-          <button><span>3</span>Patterns</button>
-          <button><span>4</span>Compare chips</button>
-          <button><span>5</span>Benefits</button>
+          <button><span>3</span>Compare chips</button>
+          <button><span>4</span>Benefits</button>
         </div>
       </div>
     </div>
@@ -3108,59 +3186,19 @@
         </div>
         <p class="ax-foot"><b>Try it.</b> Set weight A to zero. Even a bright input A will contribute nothing to the sum.</p>
       </section>
-      <section class="ax-page" id="ax-patterns" aria-labelledby="ax-p-title" hidden>
-        <div class="ax-head">
-          <div><h1 id="ax-p-title">Pattern Recognition</h1>
-            <p>Each glowing square is one pixel. The chip compares the lit pixels with shapes stored in its memory.</p></div>
-          <button id="ax-run-p" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg> Scan pattern</button>
-        </div>
-        <div class="panel">
-          <div class="ax-pattern-layout">
-            <div class="ax-field ax-drawing">
-              <div class="ax-kicker"><span>Input image</span><span id="ax-count"></span></div>
-              <div class="ax-choose">
-                <div class="ax-grid" id="ax-pixels" role="group" aria-label="Image pixels"></div>
-                <div class="jf-pick">
-                  <label class="sr" for="ax-grid-mode">Grid type</label>
-                  <select id="ax-grid-mode"><option value="9">Shapes · 9 × 9</option><option value="2">Lines · 2 × 2</option></select>
-                  <div class="ax-presets" id="ax-presets" role="group" aria-label="Choose a pattern"></div>
-                  <button class="jf-erase" id="ax-erase">Clear grid</button>
-                </div>
-              </div>
-              <p class="jf-hint">Pick a shape or tap squares to draw your own.</p>
-            </div>
-            <div class="ax-templates">
-              <h2>Shape overlap</h2>
-              <p id="ax-match-note">Each bar shows how much the lit pixels overlap. Only 100% is an exact match.</p>
-              <div id="ax-matches"></div>
-            </div>
-          </div>
-          <div class="ax-result">
-            <div role="status"><div class="ax-label">Recognition result</div><strong id="ax-class"></strong><p id="ax-reason"></p></div>
-            <button id="ax-proof" aria-controls="ax-work" aria-expanded="false" class="border">Show Calculation</button>
-          </div>
-          <div id="ax-work" hidden>
-            <h2 id="ax-proof-title"></h2>
-            <p id="ax-proof-sum"></p>
-            <div id="ax-proof-grid" class="jf-proof-grid"></div>
-            <p id="ax-proof-foot"></p>
-          </div>
-        </div>
-        <p class="ax-foot"><b>Try it.</b> Change one pixel. See which shape comes closest and why the chip won’t accept a partial match.</p>
-      </section>
       <section class="ax-page" id="ax-compare" aria-labelledby="ax-v-title" hidden>
         <div class="ax-head">
           <div>
             <h1 id="ax-v-title">Traditional vs Photonic Chip</h1>
-            <p>Run the same calculation on both chips. All energy, time and temperature readings are hypothetical.</p>
+            <p>Both chips use the same weights. Energy, time and temperature readings are hypothetical.</p>
           </div>
           <div class="tools"><button class="primary" id="ax-run-v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg> <span id="ax-run-label">Run both</span></button><button class="square border" id="ax-reset-v" aria-label="Reset comparison" title="Reset comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v6h6M4 10a8 8 0 1 1 1.5 7"/></svg></button></div>
         </div>
         <div class="panel">
           <div class="ax-computation">
-            <div><span class="ax-label">Same input</span><b id="ax-expression"></b><a href="#calculation" class="ax-link">Edit inputs</a></div>
+            <div><span class="ax-label">Same calculation</span><b id="ax-expression"></b><a href="#calculation" class="ax-link">Edit inputs</a></div>
             <div class="ax-samples" role="group" aria-label="Quick batch sizes">
-              <span>Calculations</span>
+              <span>Batch size</span>
               <button data-batch="1" aria-label="1 calculation">1</button>
               <button data-batch="6" aria-label="6 calculations">6</button>
               <button data-batch="50" aria-label="50 calculations">50</button>
@@ -3168,7 +3206,7 @@
           </div>
           <div class="ax-lanes ax-field">
             <div class="ax-lane cue-b" id="ax-lane-e" role="group" aria-label="Traditional chip">
-              <div class="ax-chip-title"><div><h2>Traditional chip</h2><span>Electricity</span></div><span id="ax-state-e"></span></div>
+              <div class="ax-top"><div class="ax-chip-title"><div><h2>Traditional chip</h2><span>Circuits multiply by each weight.</span></div></div>
               <svg viewBox="0 0 450 122" class="ax-chip" aria-hidden="true">
           <g stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <g opacity=".28" stroke-width="1.5">
@@ -3186,12 +3224,26 @@
           </g>
           <text id="ax-chip-e" x="390" y="70" font-weight="650" font-size="27" fill="currentColor" text-anchor="middle"/>
         </svg>
+              </div>
               <strong class="ax-small-result">Result <span id="ax-small-e"></span></strong>
+              <div class="ax-work" role="list" aria-label="Electronic multiplication and addition">
+                <div class="ax-row" role="listitem"><span class="ax-what">Input A</span> <span class="ax-term"></span> <span class="ax-sym">=</span> <b></b></div>
+                <div class="ax-row" role="listitem"><span class="ax-what">Input B</span> <span class="ax-term"></span> <span class="ax-sym">=</span> <b></b></div>
+                <div class="ax-row ax-add" role="listitem"><span class="ax-what">Electronic sum</span> <span class="ax-term"></span> <span class="ax-sym">=</span> <b></b></div>
+              </div>
+              <div class="ax-lane-head"><span class="ax-batch-title">Batch estimates</span><span id="ax-state-e"></span></div>
               <div class="ax-metrics">
                 <div class="ax-metric ax-joules">
                   <div class="ax-meter-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>Energy</div>
                   <div class="ax-rail" aria-hidden="true"><i id="ax-fill-joules-e"></i></div>
                   <b id="ax-joules-e"></b>
+                </div>
+                <div class="ax-energy-math">
+                  <div class="ax-energy-parts">
+                    <span class="ax-energy-rate"><strong id="ax-rate-e"></strong> per calculation</span>
+                    <span class="ax-energy-setup"><strong id="ax-once-e"></strong> setup per batch</span>
+                  </div>
+                  <div class="ax-energy-sum" id="ax-detail-e"><span id="ax-cost-e"></span> <span id="ax-total-cost-e"></span></div>
                 </div>
                 <div class="ax-metric ax-time">
                   <div class="ax-meter-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6M12 2v3M19 5l-2 2M12 9v5l3 1M20 13.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>Processing time</div>
@@ -3206,7 +3258,7 @@
               </div>
             </div>
             <div class="ax-lane cue-a" id="ax-lane-p" role="group" aria-label="AEX 2 photonic chip">
-              <div class="ax-chip-title"><div><h2>AEX 2 photonic chip</h2><span>Light + electricity</span></div><span id="ax-state-p"></span></div>
+              <div class="ax-top"><div class="ax-chip-title"><div><h2>AEX 2 photonic chip</h2><span>Weights control how much light passes.</span></div></div>
               <svg viewBox="0 0 450 122" class="ax-chip" aria-hidden="true">
           <g stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <g opacity=".28" stroke-width="1.5">
@@ -3224,12 +3276,26 @@
           </g>
           <text id="ax-chip-p" x="390" y="70" font-weight="650" font-size="27" fill="currentColor" text-anchor="middle"/>
         </svg>
+              </div>
               <strong class="ax-small-result">Result <span id="ax-small-p"></span></strong>
+              <div class="ax-work" role="list" aria-label="Light reaching each detector and electronic addition">
+                <div class="ax-row" role="listitem"><span class="ax-what">Detector A</span> <span class="ax-term"></span> <span class="ax-sym">=</span> <b></b></div>
+                <div class="ax-row" role="listitem"><span class="ax-what">Detector B</span> <span class="ax-term"></span> <span class="ax-sym">=</span> <b></b></div>
+                <div class="ax-row ax-add" role="listitem"><span class="ax-what">Electronic sum</span> <span class="ax-term"></span> <span class="ax-sym">=</span> <b></b></div>
+              </div>
+              <div class="ax-lane-head"><span class="ax-batch-title">Batch estimates</span><span id="ax-state-p"></span></div>
               <div class="ax-metrics">
                 <div class="ax-metric ax-joules">
                   <div class="ax-meter-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>Energy</div>
                   <div class="ax-rail" aria-hidden="true"><i id="ax-fill-joules-p"></i></div>
                   <b id="ax-joules-p"></b>
+                </div>
+                <div class="ax-energy-math">
+                  <div class="ax-energy-parts">
+                    <span class="ax-energy-rate"><strong id="ax-rate-p"></strong> per calculation</span>
+                    <span class="ax-energy-setup"><strong id="ax-once-p"></strong> setup per batch</span>
+                  </div>
+                  <div class="ax-energy-sum" id="ax-detail-p"><span id="ax-cost-p"></span> <span id="ax-total-cost-p"></span></div>
                 </div>
                 <div class="ax-metric ax-time">
                   <div class="ax-meter-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6M12 2v3M19 5l-2 2M12 9v5l3 1M20 13.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>Processing time</div>
@@ -3309,18 +3375,12 @@
           <li><b>Add the readings.</b> With the starting settings, the two detectors read 6 and 1. An electronic circuit adds them to get 7.</li></ol>
         <p>This is one calculation used in neural networks. We set the weights ourselves and assume ideal detectors with no extra losses.</p>
       </div>
-      <div id="ax-help-patterns">
-        <ol>
-          <li><b>Turn the picture into numbers.</b> A lit pixel sends one unit of light. A dark pixel sends zero.</li>
-          <li><b>Compare the image to each stored shape.</b> The shape acts like a stencil. It lets light through only at its marked pixels. Each pixel lit in both pictures contributes one to the total.</li>
-          <li><b>Check the fit.</b> The bar compares the overlap to all pixels lit in either picture. The chip accepts a shape only if no pixels are missing or extra.</li>
-        </ol>
-        <p>In Explore Mode, select a shape or make your own. Open Show Calculation to see the pixel comparisons. This is a demonstration of fixed template matching, with no camera or AI training.</p>
-      </div>
       <div id="ax-help-compare">
-        <p>These numbers are invented for a classroom experiment. The browser slows down the animation so you can follow each stage.</p>
+        <p>This classroom simulation uses hypothetical energy, time and temperature values. The animation is slowed down so you can follow the calculation.</p>
         <ol>
-          <li><b>Same maths.</b> The traditional chip uses electronics to multiply and add. AEX 2 uses light to apply the weights and electronics to add the detector readings. Each chip shows the answer for one calculation.</li>
+          <li><b>Where do the weights come from?</b> Use Edit inputs to choose the numbers and weights for both chips. A weight of 0.75 means three quarters. The traditional chip multiplies by this number using electronic circuits.</li>
+          <li><b>How does light multiply?</b> In AEX 2, the same weight directs 75% of the incoming light to a detector. If the input is 8 units, 6 reach the detector. The detector turns that light into an electrical signal. Electronics add the two readings.</li>
+          <li><b>One answer, many repetitions.</b> Each chip shows the answer to one calculation. The meters below the sum cover the whole batch.</li>
           <li><b>Energy for the batch.</b> The traditional chip uses 8 pJ per calculation. AEX 2 uses 3 pJ per calculation, including the laser and electronics, plus a one-time setup cost. A picojoule (pJ) is a unit of energy.</li>
           <li><b>Processing time.</b> Assume 4 nanoseconds (ns) per calculation for the traditional chip and 2 ns for AEX 2 after a 12 ns setup. Changing setup energy changes only the energy and heat estimates.</li>
           <li><b>Heat and temperature.</b> Imagine two tiny regions starting at 25 °C. For this example, all energy becomes heat and every 20 pJ raises the temperature by 1 °C. The temperature bars show the rise above 25 °C. We ignore cooling.</li>
@@ -5190,12 +5250,6 @@
       (() => {
         'use strict';
         // MODEL START. The same ideal interferometer is used in all three experiments.
-        const templates = [
-          {name: 'Top row', bits: [1, 1, 0, 0]},
-          {name: 'Bottom row', bits: [0, 0, 1, 1]},
-          {name: 'Left column', bits: [1, 0, 1, 0]},
-          {name: 'Right column', bits: [0, 1, 0, 1]}
-        ];
         const round = n => Number(n.toFixed(6));
         const add = values => round(values.reduce((sum, value) => sum + value, 0));
         function opticalSum(inputs, weights) {
@@ -5207,12 +5261,6 @@
         }
         function electronicSum(inputs, weights) {
           return add(inputs.map((x, i) => x * weights[i]));
-        }
-        function classify(pixels) {
-          const lit = add(pixels);
-          const scores = templates.map(template => opticalSum(pixels, template.bits).total);
-          const winner = lit === 2 ? scores.indexOf(2) : -1;
-          return {lit, scores, winner};
         }
         // Deliberately invented values in picojoules, including laser and
         // readout in the photonic rate. This model is independent of animation time.
@@ -5237,31 +5285,12 @@
           const temp = startC + joules/heatCapacity;
           return {time,joules,temp,done,count:Math.floor(work),preparing:isP && time<overheadNs};
         }
-        // Each row represents nine pixels. Ones define the light allowed through the template.
-        const shapes = [
-          ['Star',     '000010000','000010000','000111000','111111111','011111110','001111100','001101100','011000110','010000010'],
-          ['Heart',    '000000000','011000110','111101111','111111111','111111111','011111110','001111100','000111000','000010000'],
-          ['Triangle', '000010000','000010000','000111000','000111000','001111100','001111100','011111110','011111110','111111111'],
-          ['Square',   '000000000','011111110','011111110','011111110','011111110','011111110','011111110','011111110','000000000'],
-          ['Plus sign','000111000','000111000','000111000','111111111','111111111','111111111','000111000','000111000','000111000']
-        ].map(([name,...rows])=>({name,bits:rows.join('').split('').map(Number)}));
-        function recogniseImage(pixels,library) {
-          const lit = add(pixels);
-          const scores = library.map(({bits})=>{
-            const hits = opticalSum(pixels,bits).total;
-            const size = add(bits), union = lit + size - hits;
-            return {hits, size, union, ratio:hits/union, extra:lit-hits, missing:size-hits};
-          });
-          const best = Math.max(...scores.map(s=>s.ratio));
-          const leaders = scores.map((s,i)=>s.ratio===best ? i : -1).filter(i=>i>=0);
-          return {lit,scores,best,leaders,winner:best===1 ? leaders[0] : -1};
-        }
         // MODEL END
         const get = id => document.getElementById('ax-' + id);
         const write = (id, value) => {get(id).textContent = value;};
         const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 2});
         const numeric = id => Number(get(id).value);
-        const sections = ['routing','calculation','patterns','compare'];
+        const sections = ['routing','calculation','compare'];
         const calcIds = ['xa','xb','wa','wb'];
         const costIds = ['batch','setup'];
         let current = 'routing';
@@ -5305,116 +5334,11 @@
             fmt(optical.readings[1]) + '. The electronic sum is ' + fmt(optical.total) + '.');
           write('expression',terms.join(' + '));
           batchAnswers = {e:fmt(classical),p:fmt(optical.total)};
+          setWorkedExample(inputs,weights,terms,optical,classical);
           for (const [id, value] of [['score',optical.total],['chip-e',classical],['chip-p',optical.total]]) {
-            get(id).style.fontSize = fmt(value).length > 4 ? '24px' : '';
+            get(id).style.fontSize = fmt(value).length > 4 ? '24px' : fmt(value).length===4 && id!=='score' ? '28px' : '';
           }
         }
-        let pixels=[], library=shapes, side=9;
-        const square = get('pixels');
-        function maskIcon(bits) {
-          const badge = document.createElement('span');
-          badge.style.setProperty('--cells',Math.sqrt(bits.length));
-          badge.className = 'jf-mask';
-          badge.setAttribute('aria-hidden','true');
-          for (const bit of bits) {
-            const cell=document.createElement('i');
-            if (bit) cell.className='on';
-            badge.append(cell);
-          }
-          return badge;
-        }
-        function setPicture(which,scan=true) {
-          pixels = which<0 ? Array(side*side).fill(0) : library[which].bits.slice();
-          recognise();
-          if(scan) animate('patterns');
-        }
-        function gridSize(size,which=0) {
-          side=size;
-          library=side===9 ? shapes : templates;
-          get('grid-mode').value=String(size);
-          square.style.setProperty('--cells',size);
-          get('patterns').classList.toggle('jf-small',size===2);
-          square.replaceChildren();
-          get('presets').replaceChildren();
-          get('matches').replaceChildren();
-          for(let i=0;i<side*side;i++) {
-            const cell=document.createElement('button');
-            cell.setAttribute('aria-label','Row '+(1+Math.floor(i/side))+', column '+(1+i%side));
-            cell.onclick=()=>{pixels[i]=1-pixels[i];get('patterns').classList.remove('ax-running');recognise();};
-            cell.tabIndex=i===0?0:-1;
-            cell.onfocus=()=>Array.from(square.children).forEach(b=>b.tabIndex=b===cell?0:-1);
-            cell.onkeydown=event=>{
-              const j=i+({ArrowDown:side,ArrowUp:-side,ArrowLeft:-1,ArrowRight:1}[event.key]??0);
-              if (j===i) return;
-              event.preventDefault();
-              if(square.children[j])square.children[j].focus();
-            };
-            square.append(cell);
-          }
-          library.forEach(({name,bits},i)=>{
-            const b=document.createElement('button');
-            b.append(maskIcon(bits),name);
-            b.onclick=()=>setPicture(i);
-            get('presets').append(b);
-            const row=document.createElement('div');
-            row.className='ax-match';
-            row.style.setProperty('--delay',i*.11+'s');
-            const title=document.createElement('span');
-            title.textContent=name;
-            const rail=document.createElement('div');
-            rail.className='ax-bar';
-            rail.append(document.createElement('i'));
-            row.append(maskIcon(bits),title,rail,document.createElement('strong'));
-            get('matches').append(row);
-          });
-          setPicture(which,false);
-        }
-        function recognise() {
-          const {lit,scores,leaders,winner,best}=recogniseImage(pixels,library);
-          const which=leaders[0], tpl=library[which], score=scores[which];
-          Array.from(square.children).forEach((b,i)=>{
-            b.setAttribute('aria-pressed',String(!!pixels[i]));
-            b.textContent=side===2?String(pixels[i]):'';
-          });
-          write('count',lit+' of '+pixels.length+' lit');
-          scores.forEach(({ratio,hits,union},i)=>{
-            const row=get('matches').children[i];
-            row.classList.toggle('win',winner===i);
-            row.querySelector('i:only-child').style.width=(100*ratio)+'%';
-            row.querySelector('strong').textContent=(ratio===1 ? 100 : Math.min(99,Math.round(100*ratio)))+'%';
-            get('presets').children[i].setAttribute('aria-pressed',String(i===winner));
-          });
-          write('class',winner>=0 ? tpl.name+' recognised' : lit ? 'No exact match' : 'Waiting for a picture');
-          const desc=winner>=0 ? 'All '+lit+' lit pixels match the stored '+tpl.name.toLowerCase()+'.' :
-            !lit ? 'Select a shape or turn on some pixels.' : best===0 ? 'None of the lit pixels overlap the stored shapes.' :
-            leaders.length>1 ? 'Several shapes have the same score. Try changing one pixel.' :
-            'Closest match is the '+tpl.name.toLowerCase()+'. '+[score.missing ? score.missing+' missing pixel'+(score.missing===1?'':'s') : '',score.extra ? score.extra+' extra pixel'+(score.extra===1?'':'s') : ''].filter(Boolean).join(' and ')+'.';
-          write('reason',desc);
-          write('proof-title',tpl.name+' calculation');
-          const explain='A lit pixel is 1 and a dark pixel is 0. Each pair below shows your pixel × the stored pixel. Only 1 × 1 adds a point.';
-          write('proof-sum',explain);
-          const grid=get('proof-grid');
-          grid.replaceChildren();
-          grid.style.setProperty('--cells',side);
-          pixels.forEach((x,j)=>{
-            const c=document.createElement('span');
-            c.textContent=x+'×'+tpl.bits[j];
-            if(x && tpl.bits[j]) c.className='hit';
-            else if(x!==tpl.bits[j]) c.className='miss';
-            grid.append(c);
-          });
-          const expression=side===2 ? pixels.map((x,j)=>x+'×'+tpl.bits[j]).join(' + ')+' = '+score.hits+'. ' : '';
-          write('proof-foot',expression+score.hits+(score.hits===1?' pixel is':' pixels are')+' lit in both pictures. '+score.union+(score.union===1?' is':' are')+' lit in at least one. Overlap = '+score.hits+' ÷ '+score.union+' = '+fmt(score.ratio*100)+'%. Only 100% is an exact match.');
-        }
-        get('grid-mode').onchange=()=>gridSize(Number(get('grid-mode').value));
-        get('erase').onclick=()=>{setPicture(-1,false);square.children[0].focus();};
-        get('proof').onclick=()=>{
-          const show=get('work').hidden;
-          get('work').hidden=!show;
-          write('proof',show?'Hide Calculation':'Show Calculation');
-          get('proof').setAttribute('aria-expanded',String(show));
-          if(show) get('work').scrollIntoView({block:'nearest'});
-        };
         // Walk through the five parts of a single weighted sum.
         let mathStep=0;
         const stepNames=['Choose inputs','Encode as light','Apply the weights','Read the detectors','Add the readings'];
@@ -5502,7 +5426,8 @@
         // Run both chips against one simulated clock. Pause as soon as the user
         // switches experiments, and discard old frames when the workload changes.
         let batchAnswers, plan, frameId = 0, elapsedMs = 0, runStartMs = 0, mode = 'ready';
-        const runMs = 5200;
+        const oneStepMs = 2450, clockMs = 4700;
+        const runMs = oneStepMs * 3 + clockMs;
         const presets = Array.from(get('compare').querySelectorAll('[data-batch]'));
         const units = {joules:' pJ',time:' ns',temp:' °C'};
         const visibleDecimals = value => String(Number(value.toFixed(2)));
@@ -5516,9 +5441,82 @@
         function output(node,value) {
           if (node.textContent !== value) node.textContent = value;
         }
+        // A single example runs first. The batch clock begins after this illustration.
+        const problemRows = ['e','p'].map(k=>Array.from(get('lane-'+k).querySelectorAll('.ax-row')));
+        let cues = [], visibleStep = -1;
+        function setWorkedExample(inputs, weights, values, optical, classical) {
+          const products = inputs.map((x,i)=>round(x*weights[i]));
+          const detected = optical.readings;
+          const percent = weights.map(w=>Math.round(100*w)+'%');
+          const results = [products,detected];
+          const lines = [values, inputs.map((x,i)=>percent[i]+' of '+fmt(x))];
+          problemRows.forEach((rows,j)=>{
+            rows.forEach((row,i)=>{
+              const term = i<2 ? lines[j][i] : results[j].map(fmt).join(' + ');
+              const answer = i<2 ? results[j][i] : (j===0?classical:optical.total);
+              output(row.querySelector('.ax-term'),term);
+              output(row.querySelector('b'),fmt(answer));
+            });
+          });
+          cues = inputs.map((x,i)=>[
+            'Step '+(i+1)+' of 3 · Input '+(i?'B':'A')+' has a weight of '+weights[i].toFixed(2)+'.',
+            'The circuit multiplies by '+weights[i].toFixed(2)+'. In AEX 2, '+percent[i]+' of the light reaches detector '+(i?'B':'A')+', giving a reading of '+fmt(detected[i])+'.'
+          ]);
+          cues.push(['Step 3 of 3 · Both chips add '+detected.map(fmt).join(' + ')+' to get '+fmt(optical.total)+'.',
+            'Each detector converts light into an electrical signal. Electronics add the two readings.']);
+        }
+        function focusCalculation(step) {
+          if(step===visibleStep) return;
+          visibleStep=step;
+          problemRows.forEach(rows=>rows.forEach((row,i)=>{
+            row.toggleAttribute('data-wait',step<3 && i>step);
+            if(i===step) row.setAttribute('aria-current','step');
+            else row.removeAttribute('aria-current');
+          }));
+          if(step<3) {
+            write('diff',cues[step][0]);
+            write('chip-results',cues[step][1]);
+          }
+        }
+        function illustrate(step) {
+          focusCalculation(step);
+          for(const k of ['e','p']) {
+            const row=ui[k];
+            const moving=mode==='playing';
+            row.lane.classList.add('ax-explain');
+            get('detail-'+k).setAttribute('aria-hidden','true');
+            row.lane.classList.toggle('ax-flowing',moving);
+            row.lane.classList.toggle('ax-complete',step===2);
+            output(row.state,moving ? 'Step '+(step+1)+' of 3' : 'Paused');
+            for(const key of Object.keys(units)) {
+              row[key].bar.style.transform='scaleX(0)';
+              output(row[key].num,'—');
+            }
+            output(row.chip,step===2?batchAnswers[k]:'…');
+            output(row.small,step===2?batchAnswers[k]:'…');
+          }
+        }
+        function drawSequence(msNow, stepLength, batchLength) {
+          const startBatch=3*stepLength;
+          if(msNow<startBatch) {
+            illustrate(Math.floor(msNow/stepLength));
+            return;
+          }
+          const stageChanged=visibleStep!==3;
+          drawClock(plan.endNs*Math.min(1,(msNow-startBatch)/batchLength));
+          if(stageChanged) {
+            write('diff','Each answer is '+batchAnswers.e+'. Now compare the estimates for '+plan.batch+(plan.batch===1?' calculation.':' calculations.'));
+            write('chip-results','AEX 2 starts with a setup step. The timers show simulated time.');
+          }
+        }
         function drawClock(ns) {
+          focusCalculation(3);
           for (const k of ['e','p']) {
             const row = ui[k], r = sample(plan,k,ns);
+            row.lane.classList.remove('ax-explain');
+            const detail=get('detail-'+k);
+            if(detail.getAttribute('aria-hidden')!==String(!r.done))
+              detail.setAttribute('aria-hidden',String(!r.done));
             const moving = mode==='playing' && !r.done;
             row.lane.classList.toggle('ax-flowing',moving);
             row.lane.classList.toggle('ax-complete',mode!=='ready' && r.done);
@@ -5531,8 +5529,8 @@
               row[key].bar.style.transform = 'scaleX('+Math.min(1,Math.max(0,fraction))+')';
               output(row[key].num,visibleDecimals(r[key])+units[key]);
             }
-            output(row.chip,r.done ? batchAnswers[k] : '…');
-            output(row.small,r.done ? batchAnswers[k] : '…');
+            output(row.chip,batchAnswers[k]);
+            output(row.small,batchAnswers[k]);
           }
         }
         function summary() {
@@ -5546,7 +5544,28 @@
           const heat = difference===0 ? 'ends at the same temperature' :
             'ends '+fmt(Math.abs(difference)/heatCapacity)+' °C '+(difference>0?'cooler':'warmer');
           write('diff', 'For '+n+', AEX 2 '+energy+', '+seconds+' and '+heat+'.');
-          write('chip-results', 'Both chips give '+batchAnswers.e+' for each calculation.');
+          const gap = electronicRate - photonicRate;
+          const saved = gap * batch;
+          write('chip-results',difference===0?
+            'AEX 2 saves '+gap+' pJ per calculation. Over '+batch+(batch===1?' calculation':' calculations')+', that saves '+saved+' pJ, exactly covering the setup cost.':
+            'Both chips give '+batchAnswers.e+' each time. AEX 2 pays the '+plan.setup+' pJ setup cost once per batch.');
+        }
+        function energyBreakdown(currentPlan,k) {
+          const isLight=k==='p';
+          const rate=isLight?photonicRate:electronicRate;
+          const startup=isLight?currentPlan.setup:0;
+          const compute=currentPlan.batch+' × '+rate;
+          return {rate, startup, calculation:startup?startup+' + ('+compute+')':compute,
+            total:currentPlan[k].energy};
+        }
+        function updateCostRows() {
+          for (const k of ['e','p']) {
+            const v=energyBreakdown(plan,k);
+            write('rate-'+k,v.rate+' pJ');
+            write('once-'+k,'+ '+v.startup+' pJ');
+            write('cost-'+k,v.calculation);
+            write('total-cost-'+k,'= '+v.total+' pJ');
+          }
         }
         function showAssumptions() {
           const {batch:n,setup,e,p} = plan;
@@ -5554,7 +5573,7 @@
           const notes = get('math-notes');
           notes.replaceChildren();
           for (const [label,text] of [
-            ['Energy',n+' × 8 = '+e.energy+' pJ and '+n+' × 3 + '+setup+' = '+p.energy+' pJ.'],
+            ['Energy',energyBreakdown(plan,'e').calculation+' = '+e.energy+' pJ and '+energyBreakdown(plan,'p').calculation+' = '+p.energy+' pJ.'],
             ['Time',n+' × 4 = '+e.time+' ns and '+n+' × 2 + 12 = '+p.time+' ns.'],
             ['Temperature','25 + '+e.energy+' ÷ 20 = '+fmt(startC+e.energy/heatCapacity)+' °C and 25 + '+p.energy+' ÷ 20 = '+fmt(startC+p.energy/heatCapacity)+' °C.']
           ]) {
@@ -5582,6 +5601,10 @@
           cancelComparison();
           costIds.forEach(readSlider);
           plan = estimate(numeric('batch'),numeric('setup'));
+          updateCostRows();
+          for (const title of get('compare').querySelectorAll('.ax-batch-title')) {
+            title.textContent=plan.batch===1?'1 calculation':plan.batch+' calculations';
+          }
           presets.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.batch)===plan.batch)));
           drawClock(plan.endNs);
           showAssumptions();
@@ -5603,7 +5626,7 @@
             summary();
             return;
           }
-          drawClock(plan.endNs * elapsedMs / runMs);
+          drawSequence(elapsedMs,oneStepMs,clockMs);
           frameId = requestAnimationFrame(frameAt);
         }
         function runComparison() {
@@ -5611,8 +5634,7 @@
             cancelAnimationFrame(frameId);
             frameId = 0;
             changeMode('paused');
-            drawClock(plan.endNs * elapsedMs / runMs);
-            write('diff','Paused. Compare the two chips at this moment.');
+            drawSequence(elapsedMs,oneStepMs,clockMs);
             return;
           }
           if (mode!=='paused') {
@@ -5620,15 +5642,14 @@
             resetPreview();
           }
           changeMode('playing');
-          write('diff','Watch the two timers. Each one stops when its chip finishes.');
-          write('chip-results','The animation is slowed down for the demonstration.');
+
           runStartMs = performance.now() - elapsedMs;
           frameAt(runStartMs);
         }
         // Presenters can step through the maths while the main tour is paused.
         function jumpMath(to) {
           if (lesson) {
-            ms=to*3500;
+            ms=to*4000;
             lastPart=-1;
             updateChapter();updateTransport();
           } else mathScene(to);
@@ -5637,7 +5658,7 @@
         get('c-back').onclick=()=>jumpMath(Math.max(0,mathStep-1));
         const originalHelp=el('help').onclick;
         const chapters=[...sections,'benefits'];
-        const timings=[12000,17500,11000,11000,8500];
+        const timings=[12000,20000,19000,9000];
         const chapterButtons=Array.from(get('steps').children);
         let lesson=false, chapter=0, playing=false, ended=false, started=false;
         let ms=0, previousFrame=0, tourFrame=0, lastPart=-1, lastTick=-1, savedExplore=null;
@@ -5648,9 +5669,9 @@
         function updateTransport() {
           write('play-label',textForPlay());
           get('play').querySelector('path').setAttribute('d',playing?'M6 4h4v16H6ZM14 4h4v16h-4Z':'M6 4L20 12L6 20Z');
-          write('chapter',ended?'Demonstration complete':'Chapter '+(chapter+1)+' of 5');
+          write('chapter',ended?'Demonstration complete':'Chapter '+(chapter+1)+' of 4');
           get('prev').disabled=chapter===0;
-          get('next').disabled=chapter===4;
+          get('next').disabled=chapter===3;
           document.body.classList.toggle('jf-hold',lesson && !playing && started);
           get('progress').style.transform='scaleX('+(finishedTime()/clockMax)+')';
           write('clock',secs(Math.floor(finishedTime()/1000))+' / '+secs(clockMax/1000));
@@ -5677,7 +5698,6 @@
           document.title=get(page).querySelector('h1').textContent+' · Photon Lab · AEX 2';
           if(page==='routing') {render();routeSummary();}
           if(page==='calculation') {calculate();mathScene(lesson?0:mathStep);}
-          if(page==='patterns') {recognise();animate(page);}
           if(page==='compare') {calculate();resetPreview();}
         }
         function pauseTour() {
@@ -5690,37 +5710,34 @@
           const t=ms/timings[chapter];
           const part=chapter===0?Math.min(2,Math.floor(t*3)):
             chapter===1?Math.min(4,Math.floor(t*5)):
-            chapter===2?Math.min(2,Math.floor(t*3)):
-            chapter===3?(ms<1300?0:ms<7000?1:2):0;
+            chapter===2?(ms<4200?0:ms<7500?1:2):0;
           if (part!==lastPart) {
             lastPart=part;
             if(chapter===0) routeAngle([0,1,2][part]);
             if(chapter===1) mathScene(part);
-            if(chapter===2) setPicture([2,1,0][part]);
-            if(chapter===3) {
+            if(chapter===2) {
               if(part<2) {
                 changeMode('playing');
-                write('diff',part===0?'Both chips will repeat the same calculation 50 times.':'Watch the timers. AEX 2 has a setup cost before it starts calculating.');
-                write('chip-results','These values are invented for this demonstration.');
+
               } else {
                 changeMode('finished');drawClock(plan.endNs);summary();
               }
             }
           }
-          if(chapter===3 && part<=1) drawClock(plan.endNs*Math.max(0,(ms-1300)/5700));
+          if(chapter===2 && part<=1) drawSequence(ms,1400,3300);
           const sec=Math.floor(finishedTime()/1000);
           if(sec!==lastTick) {write('clock',secs(sec)+' / '+secs(clockMax/1000));lastTick=sec;}
           get('progress').style.transform='scaleX('+(finishedTime()/clockMax)+')';
         }
         function goTo(num,manual=true) {
-          chapter=Math.max(0,Math.min(4,num));
+          chapter=Math.max(0,Math.min(3,num));
           ms=0;lastPart=-1;ended=false;
           previousFrame=performance.now();
           if (manual && !playing) started=true;
           showSection(chapters[chapter]);
           updateChapter();
           if(!playing && manual) {
-            if(chapter===3) {ms=7500;updateChapter();}
+            if(chapter===2) {ms=7500;updateChapter();}
             if(chapter===1) {ms=0;updateChapter();}
           }
           updateTransport();
@@ -5730,7 +5747,7 @@
           ms+=Math.max(0,t-previousFrame);
           previousFrame=t;
           if(ms>=timings[chapter]) {
-            if(chapter===4) {ms=timings[4];ended=true;pauseTour();return;}
+            if(chapter===3) {ms=timings[3];ended=true;pauseTour();return;}
             goTo(chapter+1,false);
           }
           updateChapter();
@@ -5740,7 +5757,7 @@
           cancelAnimationFrame(tourFrame);
           playing=true;started=true;
           if(restart || ended) goTo(0,false);
-          else if(chapter===3 && ms===7500) goTo(3,false);
+          else if(chapter===2 && ms===7500) goTo(2,false);
           previousFrame=performance.now();
           updateTransport();
           tourFrame=requestAnimationFrame(tickLesson);
@@ -5760,22 +5777,17 @@
           get('transport').hidden=!on;
           get('steps').hidden=!on;
           get('links').hidden=on;
-          get('calculation').querySelector('.ax-settings').inert=on;
-          get('pixels').inert=on;
-          get('work').hidden=true;
-          get('proof').setAttribute('aria-expanded','false');
-          write('proof','Show Calculation');
+          get('calculation').querySelector('.ax-settings').inert=false;
         }
         function startLesson() {
           if(!lesson) {
             const readings=['length','target','bits','seconds','senseA','senseB'];
-            savedExplore={values:[...calcIds,...costIds].map(id=>get(id).value),pixelCopy:pixels.slice(),side,mathStep,
+            savedExplore={values:[...calcIds,...costIds].map(id=>get(id).value),mathStep,
               readings:readings.map(id=>[id,el(id).value]),advanced,labMode,waveMode,neuralMode,degrees,power,wormControl,moving};
           }
           toggleMode(true);
           playing=false;started=false;ended=false;cancelAnimationFrame(tourFrame);
           [...calcIds,...costIds].forEach(id=>{get(id).value=get(id).defaultValue;});
-          gridSize(9,2);
           setDefaults();
           setAdvanced(false);
           goTo(0,false);
@@ -5789,9 +5801,6 @@
             const copy=savedExplore;
             [...calcIds,...costIds].forEach((id,i)=>get(id).value=copy.values[i]);
             mathStep=copy.mathStep;
-            gridSize(copy.side);
-            pixels=copy.pixelCopy;
-            recognise();
             setAdvanced(copy.advanced);
             copy.readings.forEach(([id,value])=>el(id).value=value);
             degrees=copy.degrees;power=copy.power;wormControl=copy.wormControl;
@@ -5803,7 +5812,8 @@
           }
         }
         function switchPage() {
-          const dest=location.hash.slice(1);
+          // The downloadable comparison opens on this experiment. Hosted demos keep their normal opening.
+          const dest=location.hash.slice(1) || (standaloneEnergy?'compare':'demo');
           if(sections.includes(dest)) {
             if(lesson) leaveLesson();
             toggleMode(false);
@@ -5831,17 +5841,21 @@
           calculate();mathScene(0);
         };
         get('run-c').onclick=()=>{calculate();mathScene(4);};
-        get('run-p').onclick=()=>{recognise();animate('patterns');};
         get('run-v').onclick=runComparison;
         costIds.forEach(id=>get(id).oninput=resetPreview);
-        get('reset-v').onclick=()=>{costIds.forEach(id=>get(id).value=get(id).defaultValue);resetPreview();};
+        get('reset-v').onclick=()=>{
+          costIds.forEach(id=>get(id).value=get(id).defaultValue);
+          if(standaloneEnergy) get('batch').value='6';
+          resetPreview();
+        };
         // Preserve the same light switch when entering and leaving Advanced Mode.
         get('mode-explore').onclick=event=>{
           if(!lesson && current==='routing' && (advanced||labMode)) {event.preventDefault();setAdvanced(false);}
         };
         setAdvanced(false);
-        gridSize(9,2);
         calculate();
+        const standaloneEnergy=location.protocol==='file:' || location.pathname.endsWith('AEX-2-Energy.html');
+        if(standaloneEnergy && !location.hash) get('batch').value='6';
         window.addEventListener('hashchange',switchPage);
         switchPage();
       })();
